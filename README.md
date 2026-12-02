@@ -4,6 +4,10 @@ Frontend tĩnh HTML/CSS/JavaScript, không cần npm hay backend. Mở index.htm
 ## Public
 Giải nén ZIP. Tải thư mục chứa index.html, style.css, app.js lên dịch vụ hosting tĩnh (ví dụ Netlify Drop https://app.netlify.com/drop) hoặc GitHub Pages (đưa file vào root repo và bật Pages từ branch). Không cần lệnh build. Múi giờ đồng hồ mặc định Việt Nam, sự kiện sử dụng múi giờ thiết bị. Đồng hồ và timer dựa trên thời gian thiết bị; không đồng bộ máy chủ. Dữ liệu không được lưu khi tải lại. Hết giờ hiển thị thông báo và phát chuông nếu trình duyệt cho phép; không có thông báo nền. 
 
+### Ảnh xem trước khi chia sẻ
+
+Triển khai `og-image.jpg` cùng thư mục với `index.html`. Hai thẻ `og:url` và `og:image` dùng địa chỉ GitHub Pages dự kiến của repo. Nếu triển khai ở địa chỉ khác, cập nhật cả hai trong `index.html` bằng URL HTTPS công khai tương ứng của trang và ảnh.
+
 ## V2 — Adaptive Responsive
 - Trang tự mở rộng theo nội dung, không khóa scroll. Màn hình đủ cao hiển thị trọn trang; màn hình thấp có scroll dọc.
 - Button 34–40px theo chiều cao viewport; thiết bị cảm ứng tối thiểu 40px.
