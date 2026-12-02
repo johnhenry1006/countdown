@@ -31,9 +31,9 @@
         />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" sizes="any" />
-        <link rel="stylesheet" href="src/css/site.css?v=1" />
+        <link rel="stylesheet" href="src/css/site.css?v=9" />
         <link rel="stylesheet" href="src/css/celebration.css?v=1" />
-        <script defer src="src/js/core.js?v=1"></script>
+        <script defer src="src/js/core.js?v=2"></script>
         <script defer src="src/js/celebration/particles.js?v=1"></script>
         <script defer src="src/js/celebration/soundtrack.js?v=1"></script>
         <script defer src="src/js/celebration/dialog.js?v=1"></script>
@@ -46,7 +46,7 @@
     </head>
     <body>
         <header>
-            <a class="brand" href="#home"><span>◴</span> Count<b>Down</b></a>
+            <a class="brand" id="homeLogo" href="index.html"><span>◴</span> Count<b>Down</b></a>
             <nav aria-label="Điều hướng">
                 <a href="#home">Trang chủ</a><a href="#clock">Xem giờ</a
                 ><a href="#timer">Đếm giờ</a><a href="#event">Đếm ngược</a
@@ -110,9 +110,11 @@
                         </svg>
                     </div>
                 </div>
+                <h2 class="clock-caption">Sự kiện tiếp theo · Năm mới</h2>
                 <div class="panel home-panel">
-                    <h2>Sự kiện tiếp theo · Năm mới</h2>
-                    <div class="digits" id="homeDigits"></div>
+                    <div class="digits digits--labels-below" id="homeDigits"></div>
+                </div>
+                <div class="clock-link">
                     <a id="eventSetupLink" href="#event" class="sub-link">Tạo sự kiện của bạn →</a>
                 </div>
             </section>
@@ -122,9 +124,9 @@
                     <h1>Giờ <em>hiện tại</em></h1>
                     <p>Cập nhật thời gian theo múi giờ bạn chọn.</p>
                 </div>
+                <div class="clock-meta"><span id="dateText"></span></div>
                 <div class="panel">
-                    <div class="digits" id="clockDigits"></div>
-                    <div class="clock-meta"><span id="dateText"></span></div>
+                    <div class="digits digits--labels-below" id="clockDigits"></div>
                 </div>
                 <div class="features">
                     <article>
@@ -192,9 +194,9 @@
                                     value="0"
                             /></label>
                         </div>
-                        <div class="digits" id="timerDigits"></div>
-                        <p id="timerStatus" role="status">Sẵn sàng</p>
+                        <div class="digits digits--labels-below" id="timerDigits"></div>
                     </div>
+                    <p class="clock-status" id="timerStatus" role="status">Sẵn sàng</p>
                     <div class="actions centered timer-controls">
                         <button id="reset" class="btn">↺ Đặt lại</button
                         ><button id="start" class="btn primary">
@@ -238,11 +240,11 @@
                         </div>
                     </form>
                 </details>
+                <h2 class="clock-caption" id="eventTitle">Năm mới</h2>
                 <div class="panel">
-                    <h2 id="eventTitle">Năm mới</h2>
-                    <div class="digits" id="eventDigits"></div>
-                    <p id="eventStatus" role="status"></p>
+                    <div class="digits digits--labels-below" id="eventDigits"></div>
                 </div>
+                <p class="clock-status" id="eventStatus" role="status"></p>
             </section>
             <section id="settings" class="page" hidden>
                 <div class="intro">

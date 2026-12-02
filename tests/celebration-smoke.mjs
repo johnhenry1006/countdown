@@ -38,6 +38,19 @@ try {
     const url = new URL('index.html', site).href;
     await send('Page.navigate',{url:url+'#clock'});
     await waitFor('document.readyState==="complete" && !!document.querySelector("#clockDigits strong")');
+    await evaluate('window.samePageMarker = true');
+    await evaluate('document.querySelector("header .brand").click()');
+    await waitFor('!document.getElementById("home").hidden');
+    assert.equal(await evaluate('location.href'),url, 'The logo returns to the clean home URL');
+    assert(await evaluate('window.samePageMarker === true'), 'Logo navigation does not reload the timers');
+    await evaluate('history.back()');
+    await waitFor('location.hash==="#clock" && !document.getElementById("clock").hidden');
+    const outside = await evaluate(`[
+      ['#home h2', '#homeDigits'], ['#eventSetupLink', '#homeDigits'],
+      ['#dateText', '#clockDigits'], ['#timerStatus', '#timerDigits'],
+      ['#eventTitle', '#eventDigits'], ['#eventStatus', '#eventDigits'],
+    ].every(([text, digits]) => !document.querySelector(digits).closest('.panel').contains(document.querySelector(text)))`);
+    assert(outside, 'Clock captions, statuses, and links are outside the number panels');
     assert(await evaluate('!document.querySelector("header .top") && !document.querySelector("header").textContent.includes("Bắt đầu ngay")'));
     assert(await evaluate('document.querySelectorAll("header nav a").length===5'));
     const clockMetrics = (id, expectedCells) => evaluate(`(() => {
@@ -51,27 +64,67 @@ try {
       };
     })()`);
     const desktopClock = await clockMetrics('clockDigits',3);
-    assert.deepEqual(desktopClock,{font:90,width:230,panel:980,row:true,overflow:false});
+    assert(desktopClock.font===102 && desktopClock.width>270 && desktopClock.panel===980 &&
+      desktopClock.row && !desktopClock.overflow, 'The desktop live clock fills the available width');
+    assert(await labelsBelowCards('clockDigits',3), 'Desktop live-clock labels sit close to the bottom edge');
+    const digitRowWidth = id => evaluate(`(() => {
+      const cells=document.querySelectorAll("#${id} .digit");
+      return cells[cells.length-1].getBoundingClientRect().right - cells[0].getBoundingClientRect().left;
+    })()`);
+    const liveRowWidth = await digitRowWidth('clockDigits');
+    const clockDate = () => evaluate(`(() => {
+      const date = document.getElementById('dateText');
+      const panel = document.getElementById('clockDigits').closest('.panel');
+      const style = getComputedStyle(date);
+      return {above:date.getBoundingClientRect().bottom < panel.getBoundingClientRect().top,
+        font:parseFloat(style.fontSize), color:style.color, centered:style.textAlign==='center'};
+    })()`);
+    assert.deepEqual(await clockDate(),{above:true,font:22,color:'rgb(255, 222, 229)',centered:true});
     await shot('desktop-clock');
+    await send('Emulation.setDeviceMetricsOverride',{width:1903,height:955,deviceScaleFactor:1,mobile:false});
+    const wideClock = await clockMetrics('clockDigits',3);
+    assert(wideClock.font===116 && wideClock.panel===980 && wideClock.row && !wideClock.overflow);
+    await shot('wide-desktop-clock');
     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     const mobileClock = await clockMetrics('clockDigits',3);
     assert(Math.abs(mobileClock.font-25.74)<.05 && mobileClock.row && !mobileClock.overflow);
+    assert(await labelsBelowCards('clockDigits',3), 'Mobile live-clock labels sit close to the bottom edge');
+    assert.deepEqual(await clockDate(),{above:true,font:18,color:'rgb(255, 222, 229)',centered:true});
     await shot('mobile-clock');
     const remainingClocks = [
       ['home','homeDigits',4,70,20],
-      ['timer','timerDigits',3,90,25.74],
+      ['timer','timerDigits',3,102,25.74],
       ['event','eventDigits',4,70,20],
     ];
+    function labelsBelowCards(id, count) {
+      return evaluate(`(() => {
+      const digits = document.getElementById('${id}');
+      const panel = digits.closest('.panel').getBoundingClientRect();
+      const cells = [...digits.querySelectorAll('.digit')];
+      return cells.length === ${count} && cells.every((cell) => {
+        const card = cell.getBoundingClientRect(), caption = cell.querySelector('small').getBoundingClientRect();
+        const topPadding = card.top - panel.top, bottomPadding = panel.bottom - caption.bottom;
+        return caption.top > card.bottom && caption.bottom < panel.bottom &&
+          topPadding >= 24 && bottomPadding >= 10 && bottomPadding <= 12 &&
+          Math.abs((caption.left+caption.right)-(card.left+card.right)) < 2;
+      });
+      })()`);
+    }
     for (const [page,id,cells,desktopFont,mobileFont] of remainingClocks) {
       await evaluate('location.hash="#'+page+'"');
       await waitFor('!document.getElementById("'+page+'").hidden');
       const mobile = await clockMetrics(id,cells);
       assert(Math.abs(mobile.font-mobileFont)<.05 && mobile.row && !mobile.overflow);
+      assert(await labelsBelowCards(id,cells), page+' mobile labels sit close to the bottom edge');
+      await shot('mobile-'+page+'-clock');
       await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
       const desktop = await clockMetrics(id,cells);
       assert.equal(desktop.font,desktopFont,page+' desktop digit size');
       assert(desktop.panel===980 && desktop.row && !desktop.overflow);
-      assert(cells===3 ? desktop.width===230 : desktop.width>200);
+      assert(cells===3 ? Math.abs(desktop.width-desktopClock.width)<1 : desktop.width>200);
+      if (page==='home' || page==='timer') assert(Math.abs(await digitRowWidth(id)-liveRowWidth)<1,
+        page+' aligns with the live clock row');
+      assert(await labelsBelowCards(id,cells), page+' desktop labels sit close to the bottom edge');
       await shot('desktop-'+page+'-clock');
       await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     }
@@ -166,6 +219,8 @@ try {
     assert(await evaluate('window.alarmPulses>0'), 'Ordinary events play the existing alarm');
     await evaluate('location.hash="#timer"'); await waitFor('!document.getElementById("timer").hidden');
     await click('down');
+    assert(Math.abs(await digitRowWidth('timerDigits')-liveRowWidth)<1, 'Countdown mode keeps the same width');
+    assert(await labelsBelowCards('timerDigits',3), 'Countdown mode keeps its labels below the cards');
     await evaluate("document.getElementById('minutes').value=0; document.getElementById('seconds').value=1");
     await click('start');
     await expectTextAfter('timerStatus','Hết giờ!');

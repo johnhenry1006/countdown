@@ -132,14 +132,20 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .clock-meta {
-    margin-top: 18px;
+    margin: 0 auto 12px;
+    text-align: center;
 }
 .clock-meta #dateText {
     display: inline-block;
-    color: #efe3e5;
-    padding: 6px 10px;
+    max-width: 100%;
+    padding: 7px 16px;
+    border: 1px solid #98505e;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
+    background: #32141d;
+    color: #ffdee5;
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 700;
+    line-height: 1.35;
 }
 @media (max-width: 780px) {
     .clock-toolbar {
@@ -155,10 +161,6 @@
     .clock-zone select {
         flex: 1 1 220px;
         min-width: 0;
-        width: 100%;
-    }
-    .clock-meta #dateText {
-        display: block;
         width: 100%;
     }
 }

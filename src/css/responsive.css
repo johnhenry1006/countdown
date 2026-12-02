@@ -117,11 +117,14 @@ p {
 }
 /* Larger desktop digits, with tighter gaps for the four-cell countdowns. */
 @media (min-width: 981px) {
-    :is(#clockDigits, #timerDigits, #homeDigits, #eventDigits) .digit {
-        max-width: 230px;
+    :is(#clockDigits, #timerDigits) .digit {
+        max-width: none;
     }
     :is(#clockDigits, #timerDigits) .digit strong {
-        font-size: clamp(22px, min(8.25vw, 11.25vh), 102px);
+        font-size: clamp(22px, min(9.35vw, 12.75vh), 116px);
+    }
+    :is(#homeDigits, #eventDigits) .digit {
+        max-width: 230px;
     }
     :is(#homeDigits, #eventDigits) {
         gap: 8px;

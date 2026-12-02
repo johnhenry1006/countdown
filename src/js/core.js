@@ -54,6 +54,19 @@ window.Countdown = (() => {
         $("generalFeatures").hidden = ["clock", "settings"].includes(id);
     }
     function bindNavigation() {
+        const logo = $("homeLogo");
+        const homeUrl = new URL(location.href);
+        homeUrl.hash = "";
+        logo.href = homeUrl.href;
+        logo.addEventListener("click", event => {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (location.href !== homeUrl.href) {
+                history.pushState(null, "", homeUrl.href);
+                route();
+            }
+        });
         window.addEventListener("hashchange", route);
         route();
     }
