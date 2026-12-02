@@ -53,6 +53,7 @@ try {
     assert(outside, 'Clock captions, statuses, and links are outside the number panels');
     assert(await evaluate('!document.querySelector("header .top") && !document.querySelector("header").textContent.includes("Bắt đầu ngay")'));
     assert(await evaluate('document.querySelectorAll("header nav a").length===5'));
+    assert(await evaluate('document.getElementById("wallpaperFile")?.type==="file"'), 'Settings allows a local backdrop');
     const clockMetrics = (id, expectedCells) => evaluate(`(() => {
       const cells=[...document.querySelectorAll("#${id} .digit")], first=cells[0];
       return {
@@ -274,12 +275,52 @@ try {
     await click('return'); await waitFor('!'+isOpen); await pause(560);
     assert(await evaluate('!'+isOpen), 'Built-in New Year opens once');
     assert.deepEqual(errors,[]);
+    await evaluate('location.hash="#settings"');
+    await waitFor('!document.getElementById("settings").hidden');
+    const {root} = await send('DOM.getDocument');
+    const {nodeId} = await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#wallpaperFile'});
+    await send('DOM.setFileInputFiles',{nodeId,files:[path.resolve('og-image.jpg')]});
+    await waitFor('document.body.classList.contains("has-wallpaper")');
+    await expectTextAfter('wallpaperStatus','Đã lưu hình nền trên trình duyệt này.');
+    await evaluate(`(() => {
+      const shade=document.getElementById('wallpaperShade');
+      shade.value='76';
+      shade.dispatchEvent(new Event('input',{bubbles:true}));
+      shade.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    await waitFor('document.body.style.getPropertyValue("--wallpaper-shade")==="0.76"');
+    await expectTextAfter('wallpaperStatus','Đã lưu hình nền trên trình duyệt này.');
+    assert(await evaluate('document.getElementById("wallpaperShade").getBoundingClientRect().width>150'));
+    await shot('wallpaper-settings');
+    await send('DOM.setFileInputFiles',{nodeId,files:[path.resolve('README.md')]});
+    await expectTextAfter('wallpaperStatus','Hãy chọn ảnh JPG, PNG hoặc WebP.');
+    assert(await evaluate('document.body.classList.contains("has-wallpaper")'));
+    await send('Page.reload');
+    await waitFor('document.body.classList.contains("has-wallpaper") && document.getElementById("wallpaperShade").value==="76"');
+    await evaluate('location.hash="#clock"');
+    await waitFor('!document.getElementById("clock").hidden');
+    assert(await evaluate('getComputedStyle(document.body,"::before").backgroundImage.includes("blob:")'));
+    await shot('wallpaper-live-clock');
+    await evaluate('location.hash="#event"');
+    await waitFor('!document.getElementById("event").hidden');
+    await openSetup(); await choose('newyear'); await click('eventPreview'); await waitFor(isOpen);
+    assert(await evaluate('!getComputedStyle(document.getElementById("celebration")).backgroundImage.includes("blob:")'));
+    await click('return'); await waitFor('!'+isOpen);
+    await evaluate('location.hash="#settings"');
+    await waitFor('!document.getElementById("settings").hidden');
+    await click('wallpaperReset');
+    await waitFor('!document.body.classList.contains("has-wallpaper")');
+    await expectTextAfter('wallpaperStatus','Đã khôi phục hình nền mặc định.');
+    await send('Page.reload');
+    await waitFor('document.readyState==="complete" && document.getElementById("wallpaperReset").disabled');
+    assert(await evaluate('!document.body.classList.contains("has-wallpaper")'));
     await send('Page.navigate',{url:new URL('effects-preview.html',site).href});
     await waitFor('document.title.includes("Xưởng hiệu ứng") && !!document.getElementById("celebration")');
     await click('now'); await waitFor(isOpen);
     await expectText('greeting','Chúc mừng năm mới!');
     assert.deepEqual(errors,[]);
-    console.log('Chrome: live clock sizing, actual event, hover, draft isolation, anniversary text, alarm and timer, settings, mobile, reduced motion, built-in New Year, and standalone demo.');
+    console.log('Chrome: wallpaper upload, shade, persistence, reset, clocks, events, settings, mobile, reduced motion, and demo.');
     async function expectTextAfter(id,text) {
       await waitFor(selector(id)+'.textContent==='+JSON.stringify(text));
     }

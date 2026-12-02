@@ -1,6 +1,7 @@
 "use strict";
 (function (app) {
     app.bindNavigation();
+    app.bindWallpaper();
     const settings = app.createSettings();
     const alarm = app.createAlarm();
     const ring = () => alarm.ring({enabled: settings.alarmEnabled, volume: settings.alarmVolume});

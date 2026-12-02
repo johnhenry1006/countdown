@@ -25,6 +25,10 @@ Kiểm tra luồng tích hợp với Node.js 22+ và Chrome bằng `node tests/c
 
 Triển khai `og-image.jpg` cùng thư mục với `index.html`. Nếu đổi tên miền, cập nhật `og:url` và `og:image` trong `index.html` bằng URL HTTPS công khai tương ứng của trang và ảnh.
 
+### Hình nền
+
+Vào **Cài đặt → Hình nền** để chọn ảnh JPG, PNG hoặc WebP cho toàn bộ website. Điều chỉnh **Độ tối** để dễ đọc đồng hồ hoặc bấm **Khôi phục mặc định** để xóa ảnh đã chọn. Ảnh và độ tối chỉ lưu trên trình duyệt hiện tại, không tải lên máy chủ. Các màn chúc mừng vẫn dùng nền riêng.
+
 ## V2 — Adaptive Responsive
 - Trang tự mở rộng theo nội dung, không khóa scroll. Màn hình đủ cao hiển thị trọn trang; màn hình thấp có scroll dọc.
 - Button 34–40px theo chiều cao viewport; thiết bị cảm ứng tối thiểu 40px.

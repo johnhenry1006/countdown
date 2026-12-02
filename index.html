@@ -31,7 +31,7 @@
         />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" sizes="any" />
-        <link rel="stylesheet" href="src/css/site.css?v=9" />
+        <link rel="stylesheet" href="src/css/site.css?v=10" />
         <link rel="stylesheet" href="src/css/celebration.css?v=1" />
         <script defer src="src/js/core.js?v=2"></script>
         <script defer src="src/js/celebration/particles.js?v=1"></script>
@@ -42,7 +42,8 @@
         <script defer src="src/js/clock.js?v=1"></script>
         <script defer src="src/js/event-countdown.js?v=1"></script>
         <script defer src="src/js/timer.js?v=1"></script>
-        <script defer src="src/js/app.js?v=1"></script>
+        <script defer src="src/js/wallpaper.js?v=1"></script>
+        <script defer src="src/js/app.js?v=2"></script>
     </head>
     <body>
         <header>
@@ -253,6 +254,21 @@
                     <p>Cá nhân hóa đồng hồ theo cách của bạn.</p>
                 </div>
                 <div class="panel settings-panel">
+                    <section class="setting-group">
+                        <h2>Hình nền</h2>
+                        <p>Dùng một ảnh cho tất cả các tab. Ảnh chỉ lưu trên trình duyệt này.</p>
+                        <div class="wallpaper-actions">
+                            <input id="wallpaperFile" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                            <button type="button" class="btn primary" id="wallpaperPick">Chọn ảnh từ máy</button>
+                            <button type="button" class="btn" id="wallpaperReset" disabled>Khôi phục mặc định</button>
+                        </div>
+                        <label class="volume-setting wallpaper-shade" for="wallpaperShade">
+                            Độ tối
+                            <input id="wallpaperShade" type="range" min="0" max="90" value="68" disabled />
+                            <output id="wallpaperShadeValue" for="wallpaperShade">68%</output>
+                        </label>
+                        <p id="wallpaperStatus" role="status"></p>
+                    </section>
                     <section class="setting-group">
                         <h2>◷ Múi giờ</h2>
                         <p>Áp dụng cho trang Xem giờ.</p>

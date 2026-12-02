@@ -93,3 +93,48 @@
 .settings-panel .volume-row output {
     text-align: right;
 }
+
+/* A user-selected photo replaces the decorative sweep, not the celebration layers. */
+body.has-wallpaper::before {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    transform: none;
+    opacity: 1;
+    background-color: #130b10;
+    background-image:
+        linear-gradient(rgb(9 5 8 / var(--wallpaper-shade, .68)), rgb(9 5 8 / var(--wallpaper-shade, .68))),
+        var(--wallpaper-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+.wallpaper-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.wallpaper-shade {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 3ch;
+    gap: 10px;
+}
+.settings-panel .wallpaper-shade input[type="range"] {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    accent-color: #ef233c;
+}
+.wallpaper-shade output {
+    text-align: right;
+}
+.setting-group #wallpaperStatus {
+    margin: 8px 0 0;
+    font-size: 13px;
+}
+.setting-group #wallpaperStatus:empty {
+    margin: 0;
+}
