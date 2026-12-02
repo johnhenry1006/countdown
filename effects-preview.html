@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#100a0d" />
+        <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="src/css/celebration.css?v=1">
+        <title>CountDown — Xưởng hiệu ứng</title>
+        <link rel="stylesheet" href="src/css/preview.css?v=1">
+        <script defer src="src/js/core.js?v=1"></script>
+        <script defer src="src/js/celebration/particles.js?v=1"></script>
+        <script defer src="src/js/celebration/soundtrack.js?v=1"></script>
+        <script defer src="src/js/celebration/dialog.js?v=1"></script>
+        <script defer src="src/js/preview.js?v=1"></script>
+    </head>
+    <body>
+        <header>
+            <a class="brand" href="index.html"
+                ><span aria-hidden="true">◴</span> Count<b>Down</b></a
+            ><a class="back" href="index.html">← Trang chính</a>
+        </header>
+        <main>
+            <section class="hero">
+                <div>
+                    <div class="eyebrow">Phòng thử · 01</div>
+                    <h1>Khoảnh khắc<br /><em>chạm mốc.</em></h1>
+                    <p class="intro">
+                        Chọn một dịp, thử ba giây cuối và xem lời chúc mở ra
+                        trên toàn màn hình.
+                    </p>
+                </div>
+                <section
+                    class="clock"
+                    id="clock"
+                    data-second="3"
+                    aria-label="Đồng hồ thử"
+                >
+                    <div class="clock-head">
+                        <span
+                            ><i class="dot" aria-hidden="true"></i>Đồng hồ
+                            thử</span
+                        ><span id="scenario">Năm mới</span>
+                    </div>
+                    <div class="digits" aria-hidden="true">
+                        <strong>00</strong><span>:</span
+                        ><strong id="seconds">03</strong>
+                    </div>
+                    <div class="clock-actions">
+                        <button class="action primary" id="start" type="button">
+                            Đếm ngược 3 giây
+                        </button>
+                        <button class="action" id="now" type="button">
+                            Xem ngay <span aria-hidden="true">↗</span>
+                        </button>
+                    </div>
+                    <span role="status" class="sr" id="status"></span>
+                </section>
+            </section>
+            <fieldset class="presets">
+                <legend>Chọn màn chúc mừng</legend>
+                <div class="preset-grid" id="presets">
+                    <button
+                        class="preset"
+                        type="button"
+                        data-theme="newyear"
+                        aria-pressed="true"
+                    >
+                        <span class="preset-icon" aria-hidden="true">✦</span
+                        ><span
+                            ><b>Năm mới</b
+                            ><small>Pháo hoa đỏ và vàng kim</small></span
+                        >
+                    </button>
+                    <button
+                        class="preset"
+                        type="button"
+                        data-theme="birthday"
+                        aria-pressed="false"
+                    >
+                        <span class="preset-icon" aria-hidden="true">✧</span
+                        ><span
+                            ><b>Sinh nhật</b
+                            ><small>Ánh nến và confetti</small></span
+                        >
+                    </button>
+                    <button
+                        class="preset"
+                        type="button"
+                        data-theme="anniversary"
+                        aria-pressed="false"
+                    >
+                        <span class="preset-icon" aria-hidden="true">∞</span
+                        ><span
+                            ><b>Ngày kỷ niệm</b
+                            ><small>Hai dải sáng gặp nhau</small></span
+                        >
+                    </button>
+                </div>
+            </fieldset>
+        </main>
+        <footer>
+            Bản xem thử độc lập · Màn Năm mới và Sinh nhật có âm thanh
+        </footer>
+    </body>
+</html>

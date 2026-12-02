@@ -1,0 +1,128 @@
+/* Keep the event setup available without competing with the clock. */
+.event-setup {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto clamp(14px, 2.4vh, 24px);
+}
+.event-setup > summary {
+    display: flex;
+    width: fit-content;
+    margin-left: auto;
+    list-style: none;
+}
+.event-setup > summary::-webkit-details-marker { display: none; }
+.event-setup > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-inline: 5px 1px;
+    border-right: 2px solid #ff9caa;
+    border-bottom: 2px solid #ff9caa;
+    transform: translateY(-2px) rotate(45deg);
+}
+.event-setup[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+.event-setup > summary:focus-visible {
+    outline: 3px solid #ff8c96;
+    outline-offset: 4px;
+}
+.event-setup > .event-form {
+    margin: 12px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+}
+.event-setup > .event-form :is(input, select) {
+    min-height: var(--button-height);
+    width: 100%;
+}
+#eventFormError {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #ffacb6;
+    font-size: 13px;
+}
+.event-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#eventDisplayNameField { grid-column: span 2; }
+@media (min-width: 980px) {
+    #eventDisplayNameField:not([hidden]) + .event-actions { grid-column: 3; }
+}
+@media (max-width: 780px) {
+    .event-setup > .event-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 450px) {
+    .event-setup > .event-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+    #eventDisplayNameField { grid-column: 1; }
+    .event-actions { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+/* V13: timer tabs and controls moved outside the clock panel. */
+.timer-layout {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+}
+.timer-tabs {
+    width: min(100%, 520px);
+    margin: 0 auto;
+}
+.timer-panel {
+    margin-top: 0;
+}
+.timer-panel .duration {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+.timer-panel #timerStatus {
+    margin-bottom: 0;
+}
+.timer-controls {
+    margin-top: 0;
+    justify-content: center;
+}
+.timer-controls .btn {
+    min-width: 150px;
+}
+@media (max-width: 780px) {
+    .timer-layout {
+        gap: 12px;
+    }
+    .timer-tabs {
+        width: 100%;
+    }
+    .timer-controls {
+        width: 100%;
+        gap: 10px;
+    }
+    .timer-controls .btn {
+        min-width: 0;
+        flex: 1 1 calc(33.333% - 8px);
+    }
+}
+@media (max-width: 480px) {
+    .timer-controls .btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* V14 — consistent compact spacing below navigation on all pages. */
+main {
+    padding-top: clamp(12px, 2.5vh, 28px);
+}
+@media (max-height: 700px) {
+    main {
+        padding-top: 10px;
+    }
+}

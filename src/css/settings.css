@@ -1,0 +1,95 @@
+/* V9 — dedicated settings page */
+.settings-panel {
+    max-width: 760px;
+    text-align: left;
+    display: grid;
+    gap: var(--space);
+}
+.setting-group {
+    min-width: 0;
+    padding: clamp(12px, 2vh, 22px);
+    border: 1px solid #69404a;
+    border-radius: 16px;
+    background: #160e12b0;
+}
+.setting-group h2 {
+    margin: 0 0 4px;
+    color: #fff;
+}
+.setting-group p {
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+.celebration-settings {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.celebration-settings .btn[aria-pressed="true"] {
+    border-color: #a54c60;
+    background: #3b1a25;
+}
+.settings-panel .clock-toolbar {
+    justify-content: flex-start;
+    margin: 0;
+}
+.settings-panel .clock-zone {
+    max-width: 100%;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+}
+.settings-panel .clock-zone select {
+    min-width: 0;
+    max-width: 100%;
+}
+.settings-panel .sound-settings {
+    justify-content: flex-start;
+    margin: 0 0 12px;
+}
+.settings-panel .volume-setting input[type="range"] {
+    width: clamp(90px, 18vw, 180px);
+}
+@media (max-width: 480px) {
+    .settings-panel .sound-settings .btn {
+        flex: 1 1 auto;
+    }
+    .settings-panel .volume-setting {
+        width: 100%;
+    }
+    .settings-panel .clock-zone {
+        width: 100%;
+    }
+}
+
+/* V10 — settings sound controls: buttons and volume on separate rows. */
+.settings-panel .sound-settings {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 14px;
+}
+.settings-panel .sound-settings .btn {
+    min-width: 0;
+    width: 100%;
+    font-size: clamp(11px, 1.3vw, 13px);
+    padding-inline: clamp(4px, 1vw, 12px);
+    overflow-wrap: anywhere;
+}
+.settings-panel .volume-row {
+    width: 100%;
+}
+.settings-panel .volume-row .volume-setting {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    font-size: 13px;
+}
+.settings-panel .volume-row .volume-setting input[type="range"] {
+    width: 100%;
+    margin: 0;
+}
+.settings-panel .volume-row output {
+    text-align: right;
+}

@@ -1,12 +1,29 @@
 # CountDown
-Frontend tĩnh HTML/CSS/JavaScript, không cần npm hay backend. Mở index.html hoặc chạy `python -m http.server 8000` trong thư mục này, truy cập http://localhost:8000.
+Frontend tĩnh HTML/CSS/JavaScript, không cần npm hay backend. Mở `index.html` trực tiếp hoặc chạy `python3 -m http.server 8000` từ thư mục gốc và truy cập http://localhost:8000.
+
+## Cấu trúc mã nguồn
+
+- `index.html` là trang chính. `effects-preview.html` là trang thử dùng chung hiệu ứng.
+- `src/js/app.js` kết nối điều hướng, xem giờ, bấm giờ, đếm ngược sự kiện, chuông báo và cài đặt. Mỗi chức năng có tệp riêng trong `src/js/`.
+- `src/js/celebration/` tách cửa sổ chúc mừng, hoạt ảnh trên canvas và nhạc nền.
+- `src/css/site.css` nạp các nhóm CSS theo thứ tự. CSS của màn chúc mừng và trang thử nằm riêng trong `src/css/`.
+- `assets/` chứa favicon và ảnh hiệu ứng. `og-image.jpg` vẫn ở thư mục gốc để giữ nguyên URL chia sẻ.
+- `tests/` chứa kiểm thử Chrome cho các luồng chính và bố cục desktop/mobile.
 
 ## Public
-Giải nén ZIP. Tải thư mục chứa index.html, style.css, app.js lên dịch vụ hosting tĩnh (ví dụ Netlify Drop https://app.netlify.com/drop) hoặc GitHub Pages (đưa file vào root repo và bật Pages từ branch). Không cần lệnh build. Múi giờ đồng hồ mặc định Việt Nam, sự kiện sử dụng múi giờ thiết bị. Đồng hồ và timer dựa trên thời gian thiết bị; không đồng bộ máy chủ. Dữ liệu không được lưu khi tải lại. Hết giờ hiển thị thông báo và phát chuông nếu trình duyệt cho phép; không có thông báo nền. 
+Triển khai `index.html`, `effects-preview.html`, `og-image.jpg`, `src/` và `assets/` lên hosting tĩnh, giữ nguyên cấu trúc thư mục. Không cần lệnh build. Múi giờ đồng hồ mặc định Việt Nam, sự kiện sử dụng múi giờ thiết bị. Đồng hồ và timer dựa trên thời gian thiết bị, không đồng bộ máy chủ. Sự kiện đã đặt không được lưu khi tải lại. Không có thông báo nền.
+
+### Màn chúc mừng
+
+Trong tab **Đếm ngược**, mở **Thiết lập sự kiện**, chọn dịp và ngày giờ rồi bấm **Áp dụng**. Form tự thu gọn khi áp dụng thành công. **Xem thử hiệu ứng** dùng nội dung đang điền mà không thay đổi bộ đếm đã áp dụng. Với ngày kỷ niệm, **Tên hiển thị** là tùy chọn và chỉ được lấy từ ô này. Hẹn giờ thông thường và dịp **Sự kiện khác** vẫn dùng chuông báo.
+
+Trong tab **Cài đặt → Hiệu ứng chúc mừng**, nút **Âm thanh** bật hoặc tắt âm thanh chúc mừng. Website lưu lựa chọn trên trình duyệt. Màn Năm mới và Sinh nhật dùng Web Audio, theo cài đặt âm thanh chung và âm lượng của website. Trình duyệt có thể yêu cầu tương tác trước khi phát. Pháo hoa Năm mới tự chạy, còn chế độ giảm chuyển động giữ lại lời chúc nhưng bỏ hoạt ảnh. Bản thử `effects-preview.html` dùng cùng mã và ảnh với trang chính.
+
+Kiểm tra luồng tích hợp với Node.js 22+ và Chrome bằng `node tests/celebration-smoke.mjs`. Nếu Chrome có tên hoặc đường dẫn khác, đặt `CHROME_BIN`. Để kiểm tra qua HTTP, đặt `COUNTDOWN_BASE_URL` thành địa chỉ máy chủ tĩnh, có dấu `/` ở cuối.
 
 ### Ảnh xem trước khi chia sẻ
 
-Triển khai `og-image.jpg` cùng thư mục với `index.html`. Hai thẻ `og:url` và `og:image` dùng địa chỉ GitHub Pages dự kiến của repo. Nếu triển khai ở địa chỉ khác, cập nhật cả hai trong `index.html` bằng URL HTTPS công khai tương ứng của trang và ảnh.
+Triển khai `og-image.jpg` cùng thư mục với `index.html`. Nếu đổi tên miền, cập nhật `og:url` và `og:image` trong `index.html` bằng URL HTTPS công khai tương ứng của trang và ảnh.
 
 ## V2 — Adaptive Responsive
 - Trang tự mở rộng theo nội dung, không khóa scroll. Màn hình đủ cao hiển thị trọn trang; màn hình thấp có scroll dọc.

@@ -1,0 +1,164 @@
+/* V6 — layered clock depth. Shared by all four clock displays. */
+.panel {
+    box-shadow:
+        0 20px 52px -24px rgba(0, 0, 0, 0.95),
+        0 0 32px -8px rgba(242, 28, 50, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        inset 0 0 28px rgba(242, 28, 50, 0.06);
+}
+.digit {
+    background: linear-gradient(160deg, #30151b 0%, #190f13 44%, #0c090b 100%);
+    border-color: #a62b3b;
+    box-shadow:
+        0 9px 16px -7px rgba(0, 0, 0, 0.85),
+        0 0 16px -5px rgba(242, 28, 50, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.13),
+        inset 0 -5px 16px rgba(0, 0, 0, 0.3);
+}
+.digit strong {
+    color: #fff;
+    text-shadow:
+        0 3px 3px rgba(0, 0, 0, 0.72),
+        0 0 13px rgba(255, 62, 81, 0.36),
+        0 0 26px rgba(242, 28, 50, 0.14);
+}
+.colon {
+    text-shadow: 0 0 12px rgba(255, 51, 71, 0.5);
+}
+@media (max-width: 480px) {
+    .panel {
+        box-shadow:
+            0 10px 22px -12px #000,
+            0 0 14px -6px #f21c3240,
+            inset 0 1px 0 #ffffff16;
+    }
+    .digit {
+        box-shadow:
+            0 5px 10px -5px #000,
+            0 0 10px -4px #f21c3240,
+            inset 0 1px 0 #ffffff20;
+    }
+    .digit strong {
+        text-shadow:
+            0 2px 2px #000a,
+            0 0 8px #ff3e5155;
+    }
+}
+
+/* V7 — stronger visible depth and red glow, without changing layout. */
+.panel {
+    border-color: #ff5364;
+    box-shadow:
+        0 24px 42px -12px #000c,
+        0 0 18px #ff233b77,
+        0 0 48px #ff193b35,
+        inset 0 1px 1px #ffffff40,
+        inset 0 0 26px #ff243b24;
+}
+.digit {
+    background: linear-gradient(155deg, #49212a 0%, #221217 42%, #0c080a 100%);
+    border-color: #df4356;
+    box-shadow:
+        0 12px 18px -4px #000e,
+        0 0 12px #ff284b66,
+        0 0 28px #ff173b33,
+        inset 0 2px 2px #ffffff30,
+        inset 0 -8px 16px #0009;
+}
+.digit strong {
+    text-shadow:
+        0 3px 0 #6d2835,
+        0 6px 8px #000b,
+        0 0 14px #ff52677a,
+        0 0 26px #ff263f40;
+}
+.colon {
+    text-shadow:
+        0 0 9px #ff5267aa,
+        0 0 20px #ff263f66;
+}
+@media (max-width: 600px) {
+    .panel {
+        box-shadow:
+            0 12px 24px -8px #000c,
+            0 0 16px #ff233b66,
+            inset 0 1px 1px #ffffff30;
+    }
+    .digit {
+        box-shadow:
+            0 7px 12px -3px #000d,
+            0 0 12px #ff284b55,
+            inset 0 1px 2px #ffffff30,
+            inset 0 -5px 10px #0008;
+    }
+}
+
+/* V8 — move time zone control above the clock for cleaner hierarchy. */
+.clock-toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 18px;
+}
+.clock-zone {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 91, 108, 0.35);
+    border-radius: 16px;
+    background: linear-gradient(
+        180deg,
+        rgba(53, 24, 28, 0.85),
+        rgba(22, 14, 16, 0.92)
+    );
+    box-shadow:
+        0 8px 18px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #f7e5e7;
+    font-size: 14px;
+    font-weight: 650;
+}
+.clock-zone span {
+    color: #ffd5da;
+    white-space: nowrap;
+}
+.clock-zone select {
+    min-width: min(300px, 58vw);
+    background: rgba(14, 10, 11, 0.92);
+    border-color: rgba(255, 96, 116, 0.45);
+    box-shadow:
+        0 0 0 1px rgba(255, 43, 68, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.clock-meta {
+    margin-top: 18px;
+}
+.clock-meta #dateText {
+    display: inline-block;
+    color: #efe3e5;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+}
+@media (max-width: 780px) {
+    .clock-toolbar {
+        margin-bottom: 14px;
+    }
+    .clock-zone {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+    .clock-zone select {
+        flex: 1 1 220px;
+        min-width: 0;
+        width: 100%;
+    }
+    .clock-meta #dateText {
+        display: block;
+        width: 100%;
+    }
+}

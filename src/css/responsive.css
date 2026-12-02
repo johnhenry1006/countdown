@@ -1,0 +1,307 @@
+/* Adaptive viewport layout — no forced clipping or nested page scrolling. */
+:root {
+    --button-height: clamp(34px, calc(25px + 1.5vh), 40px);
+    --button-x: clamp(12px, 1.6vw, 20px);
+    --space: clamp(12px, 2vh, 24px);
+}
+html {
+    min-height: 100%;
+}
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+header {
+    width: 100%;
+    flex: 0 0 auto;
+    margin: 0 auto;
+    padding: var(--space) clamp(16px, 3vw, 32px);
+}
+main {
+    width: 100%;
+    min-width: 0;
+    flex: 1 0 auto;
+    margin: 0 auto;
+    padding: var(--space) clamp(16px, 3vw, 24px) 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+footer {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+}
+nav {
+    gap: clamp(12px, 2vw, 28px);
+    flex-wrap: wrap;
+}
+nav a {
+    padding: 8px 0;
+}
+.btn,
+.tabs button {
+    box-sizing: border-box;
+    min-height: var(--button-height);
+    height: auto;
+    padding: 0 var(--button-x);
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.25;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+}
+.tabs button {
+    min-width: 0;
+    padding: 4px 10px;
+}
+.hero {
+    margin: 0 0 var(--space);
+    gap: var(--space);
+}
+h1 {
+    font-size: clamp(32px, min(5vw, 7.5vh), 68px);
+    margin: 12px 0;
+}
+p {
+    font-size: clamp(15px, 1.6vw, 18px);
+    margin: 10px 0;
+}
+.eyebrow {
+    padding: 6px 12px;
+}
+.art {
+    min-width: 0;
+    text-align: center;
+}
+.art svg {
+    display: block;
+    margin: auto;
+    max-height: clamp(150px, 28vh, 300px);
+}
+.actions {
+    margin-top: var(--space);
+    gap: 10px;
+}
+.intro {
+    margin: 0 auto var(--space);
+}
+.panel {
+    width: 100%;
+    padding: clamp(14px, 2.5vh, 30px) clamp(14px, 3vw, 36px);
+    border-radius: 24px;
+}
+.panel h2 {
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+.digits {
+    gap: clamp(4px, 1vw, 12px);
+    margin: 10px auto;
+}
+.digit {
+    padding: clamp(8px, 1.5vh, 16px) 4px;
+    border-radius: 16px;
+}
+.digit strong {
+    font-size: clamp(22px, min(6.6vw, 9vh), 82px);
+    overflow-wrap: anywhere;
+}
+.home-panel .digit strong,
+#event .digit strong {
+    font-size: clamp(20px, min(5vw, 7vh), 64px);
+}
+/* Larger desktop digits, with tighter gaps for the four-cell countdowns. */
+@media (min-width: 981px) {
+    :is(#clockDigits, #timerDigits, #homeDigits, #eventDigits) .digit {
+        max-width: 230px;
+    }
+    :is(#clockDigits, #timerDigits) .digit strong {
+        font-size: clamp(22px, min(8.25vw, 11.25vh), 102px);
+    }
+    :is(#homeDigits, #eventDigits) {
+        gap: 8px;
+    }
+    :is(#homeDigits, #eventDigits) .digit strong {
+        font-size: clamp(20px, min(6.25vw, 8.75vh), 80px);
+    }
+}
+.digit small {
+    margin-top: 4px;
+    font-size: clamp(11px, 1.3vw, 14px);
+}
+.features {
+    width: 100%;
+    gap: var(--space);
+    margin: var(--space) auto;
+}
+.features i {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+}
+.features article {
+    min-width: 0;
+    gap: 10px;
+}
+.features small {
+    margin-top: 3px;
+}
+.clock-meta,
+.duration {
+    margin-top: 14px;
+    gap: 12px;
+}
+.tabs {
+    margin-bottom: 12px;
+}
+.event-form {
+    margin: 0 0 16px;
+    gap: 12px;
+}
+.event-form label {
+    min-width: 0;
+    max-width: 100%;
+}
+input,
+select {
+    padding: 8px 10px;
+    max-width: 100%;
+}
+#timerStatus,
+#eventStatus {
+    margin: 8px 0;
+    min-height: 20px;
+}
+@media (max-height: 700px) and (min-width: 781px) {
+    header {
+        padding-block: 10px;
+    }
+    main {
+        padding-top: 10px;
+    }
+    .hero p {
+        margin: 6px 0;
+    }
+    .features {
+        margin-block: 12px;
+    }
+    .features i {
+        width: 36px;
+        height: 36px;
+    }
+    .intro {
+        margin-bottom: 12px;
+    }
+    footer {
+        padding-block: 8px;
+    }
+}
+@media (max-width: 780px) {
+    header {
+        gap: 8px 16px;
+    }
+    nav {
+        order: 1;
+        width: 100%;
+        overflow: visible;
+        gap: 6px 16px;
+    }
+    main {
+        justify-content: flex-start;
+    }
+    .hero {
+        grid-template-columns: 1fr;
+    }
+    .features {
+        grid-template-columns: 1fr;
+        margin-inline: 0;
+    }
+    .event-form label {
+        width: 100%;
+    }
+    .art svg {
+        max-height: 170px;
+    }
+    .clock-meta label {
+        max-width: 100%;
+    }
+    .duration input {
+        width: 76px;
+    }
+    .actions .btn {
+        flex: 1 1 auto;
+    }
+}
+@media (pointer: coarse) {
+    /* Preserve usable touch targets even when the visual button is compact. */
+    .btn,
+    .tabs button {
+        min-height: max(40px, var(--button-height));
+    }
+}
+@media (max-width: 360px) {
+    .brand {
+        font-size: 23px;
+    }
+    .btn,
+    .tabs button {
+        font-size: 12px;
+        padding-inline: 10px;
+    }
+    nav a {
+        font-size: 13px;
+    }
+    .duration input {
+        width: 65px;
+    }
+    .colon {
+        font-size: 16px;
+    }
+    .digit strong {
+        font-size: 22px;
+    }
+    .home-panel .digit strong,
+    #event .digit strong {
+        font-size: 20px;
+    }
+}
+
+.sound-settings {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.sound-toggle[aria-pressed="true"] {
+    border-color: #a52b39;
+}
+.sound-settings .btn {
+    font-size: 12px;
+}
+
+.volume-setting {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+.volume-setting input[type="range"] {
+    width: 90px;
+    min-width: 0;
+    height: 24px;
+    padding: 0;
+    accent-color: #ef233c;
+}
+.volume-setting output {
+    min-width: 36px;
+    font-variant-numeric: tabular-nums;
+}

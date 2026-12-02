@@ -30,9 +30,19 @@
             content="CountDown — Làm chủ thời gian, bên cạnh đồng hồ cát đỏ trên nền tối."
         />
         <meta name="twitter:card" content="summary_large_image" />
-        <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
-        <link rel="stylesheet" href="style.css?v=14" />
-        <script defer src="app.js?v=9"></script>
+        <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" sizes="any" />
+        <link rel="stylesheet" href="src/css/site.css?v=1" />
+        <link rel="stylesheet" href="src/css/celebration.css?v=1" />
+        <script defer src="src/js/core.js?v=1"></script>
+        <script defer src="src/js/celebration/particles.js?v=1"></script>
+        <script defer src="src/js/celebration/soundtrack.js?v=1"></script>
+        <script defer src="src/js/celebration/dialog.js?v=1"></script>
+        <script defer src="src/js/alarm.js?v=1"></script>
+        <script defer src="src/js/settings.js?v=1"></script>
+        <script defer src="src/js/clock.js?v=1"></script>
+        <script defer src="src/js/event-countdown.js?v=1"></script>
+        <script defer src="src/js/timer.js?v=1"></script>
+        <script defer src="src/js/app.js?v=1"></script>
     </head>
     <body>
         <header>
@@ -42,7 +52,6 @@
                 ><a href="#timer">Đếm giờ</a><a href="#event">Đếm ngược</a
                 ><a href="#settings">⚙ Cài đặt</a>
             </nav>
-            <a class="btn primary top" href="#timer">Bắt đầu ngay →</a>
         </header>
         <main>
             <section id="home" class="page">
@@ -104,7 +113,7 @@
                 <div class="panel home-panel">
                     <h2>Sự kiện tiếp theo · Năm mới</h2>
                     <div class="digits" id="homeDigits"></div>
-                    <a href="#event" class="sub-link">Tạo sự kiện của bạn →</a>
+                    <a id="eventSetupLink" href="#event" class="sub-link">Tạo sự kiện của bạn →</a>
                 </div>
             </section>
             <section id="clock" class="page" hidden>
@@ -202,20 +211,33 @@
                     <h1>Khoảnh khắc <em>đặc biệt</em></h1>
                     <p>Chọn ngày giờ và cùng chờ đón sự kiện của bạn.</p>
                 </div>
-                <form id="eventForm" class="event-form">
-                    <label
-                        >Tên sự kiện<input
-                            id="eventName"
-                            maxlength="80"
-                            required
-                            value="Năm mới" /></label
-                    ><label
-                        >Ngày giờ (theo thiết bị)<input
-                            type="datetime-local"
-                            id="eventDate"
-                            required /></label
-                    ><button class="btn primary">Áp dụng</button>
-                </form>
+                <details id="eventSetup" class="event-setup">
+                    <summary class="btn" id="eventSetupToggle">Thiết lập sự kiện</summary>
+                    <form id="eventForm" class="event-form">
+                        <label>Tên sự kiện
+                            <input id="eventName" maxlength="80" required value="Năm mới" />
+                        </label>
+                        <label>Ngày giờ (theo thiết bị)
+                            <input type="datetime-local" id="eventDate" required />
+                        </label>
+                        <label>Dịp
+                            <select id="eventType">
+                                <option value="newyear">Năm mới</option>
+                                <option value="birthday">Sinh nhật</option>
+                                <option value="anniversary">Ngày kỷ niệm</option>
+                                <option value="generic">Sự kiện khác · Chỉ báo hết giờ</option>
+                            </select>
+                        </label>
+                        <label id="eventDisplayNameField" hidden>Tên hiển thị (không bắt buộc)
+                            <input id="eventDisplayName" maxlength="80" placeholder="Ví dụ: Linh và An" />
+                        </label>
+                        <p id="eventFormError" role="alert" hidden></p>
+                        <div class="event-actions">
+                            <button class="btn" id="eventPreview" type="button">Xem thử hiệu ứng</button>
+                            <button class="btn primary" type="submit">Áp dụng</button>
+                        </div>
+                    </form>
+                </details>
                 <div class="panel">
                     <h2 id="eventTitle">Năm mới</h2>
                     <div class="digits" id="eventDigits"></div>
@@ -254,7 +276,7 @@
                     <section class="setting-group">
                         <h2>♪ Âm thanh thông báo</h2>
                         <p>
-                            Chuông báo khi hết giờ hoặc đến thời điểm sự kiện.
+                            Chuông báo khi hết giờ và nhạc chúc mừng khi đến thời điểm sự kiện.
                         </p>
                         <div class="sound-settings">
                             <button
@@ -281,6 +303,13 @@
                                     aria-label="Âm lượng chuông"
                                 /><output>100%</output></label
                             >
+                        </div>
+                    </section>
+                    <section class="setting-group">
+                        <h2>✦ Hiệu ứng chúc mừng</h2>
+                        <p>Âm thanh chúc mừng dùng chung mức âm lượng ở trên.</p>
+                        <div class="celebration-settings">
+                            <button type="button" class="btn" id="settingsCelebrationSound" aria-pressed="true">Âm thanh: Bật</button>
                         </div>
                     </section>
                 </div>
