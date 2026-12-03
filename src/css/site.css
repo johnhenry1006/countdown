@@ -1,6 +1,6 @@
 /* Maintain cascade order: shared foundations, responsive rules, then page styles. */
 @import url("base.css?v=1");
-@import url("responsive.css?v=3");
-@import url("clock.css?v=2");
+@import url("responsive.css?v=4");
+@import url("clock.css?v=5");
 @import url("settings.css?v=2");
-@import url("pages.css?v=7");
+@import url("pages.css?v=9");

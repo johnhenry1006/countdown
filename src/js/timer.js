@@ -30,7 +30,7 @@
             acc = 0;
             finished = false;
             total = readDuration() ?? 0;
-            $("timerStatus").textContent = "Sẵn sàng";
+            $("timerStatus").textContent = "";
             controls();
             refresh();
         }

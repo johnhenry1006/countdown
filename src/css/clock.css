@@ -147,6 +147,42 @@
     font-weight: 700;
     line-height: 1.35;
 }
+.panel:has(> .digits--labels-below),
+.digits--labels-below .digit {
+    max-width: none;
+}
+.digits--labels-below {
+    --clock-number-size: clamp(22px, min(6.6vw, 9vh), 82px);
+}
+:is(#homeDigits, #eventDigits) {
+    --clock-number-size: clamp(20px, min(5vw, 7vh), 64px);
+}
+.digits--labels-below .digit {
+    container-type: inline-size;
+}
+.digits--labels-below .digit strong {
+    font-size: min(var(--clock-number-size), calc(150cqi / var(--digit-count, 2)));
+    white-space: nowrap;
+}
+@media (max-width: 360px) {
+    .digits--labels-below {
+        --clock-number-size: 22px;
+    }
+}
+@media (min-width: 981px) {
+    .digits--labels-below {
+        --clock-number-size: min(13vw, 21vh, 152px);
+    }
+    :is(#homeDigits, #eventDigits) {
+        --clock-number-size: min(11vw, 18vh, 124px);
+        gap: 8px;
+    }
+    .digits--labels-below .digit {
+        display: grid;
+        place-items: center;
+        min-height: clamp(138px, 27vh, 200px);
+    }
+}
 @media (max-width: 780px) {
     .clock-toolbar {
         margin-bottom: 14px;

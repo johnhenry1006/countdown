@@ -36,9 +36,12 @@ window.Countdown = (() => {
                 el.append(cell);
             });
         }
-        el.querySelectorAll("strong").forEach(
-            (n, i) => (n.textContent = pad(values[i])),
-        );
+        el.querySelectorAll("strong").forEach((n, i) => {
+            const value = pad(values[i]);
+            if (n.textContent.length !== value.length)
+                n.style.setProperty("--digit-count", value.length);
+            if (n.textContent !== value) n.textContent = value;
+        });
     }
     function route() {
         let id = location.hash.slice(1);

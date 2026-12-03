@@ -107,32 +107,6 @@ p {
     padding: clamp(8px, 1.5vh, 16px) 4px;
     border-radius: 16px;
 }
-.digit strong {
-    font-size: clamp(22px, min(6.6vw, 9vh), 82px);
-    overflow-wrap: anywhere;
-}
-.home-panel .digit strong,
-#event .digit strong {
-    font-size: clamp(20px, min(5vw, 7vh), 64px);
-}
-/* Larger desktop digits, with tighter gaps for the four-cell countdowns. */
-@media (min-width: 981px) {
-    :is(#clockDigits, #timerDigits) .digit {
-        max-width: none;
-    }
-    :is(#clockDigits, #timerDigits) .digit strong {
-        font-size: clamp(22px, min(9.35vw, 12.75vh), 116px);
-    }
-    :is(#homeDigits, #eventDigits) .digit {
-        max-width: 230px;
-    }
-    :is(#homeDigits, #eventDigits) {
-        gap: 8px;
-    }
-    :is(#homeDigits, #eventDigits) .digit strong {
-        font-size: clamp(20px, min(6.25vw, 8.75vh), 80px);
-    }
-}
 .digit small {
     margin-top: 4px;
     font-size: clamp(11px, 1.3vw, 14px);
@@ -264,13 +238,6 @@ select {
     }
     .colon {
         font-size: 16px;
-    }
-    .digit strong {
-        font-size: 22px;
-    }
-    .home-panel .digit strong,
-    #event .digit strong {
-        font-size: 20px;
     }
 }
 

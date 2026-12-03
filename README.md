@@ -7,11 +7,11 @@ Frontend tĩnh HTML/CSS/JavaScript, không cần npm hay backend. Mở `index.ht
 - `src/js/app.js` kết nối điều hướng, xem giờ, bấm giờ, đếm ngược sự kiện, chuông báo và cài đặt. Mỗi chức năng có tệp riêng trong `src/js/`.
 - `src/js/celebration/` tách cửa sổ chúc mừng, hoạt ảnh trên canvas và nhạc nền.
 - `src/css/site.css` nạp các nhóm CSS theo thứ tự. CSS của màn chúc mừng và trang thử nằm riêng trong `src/css/`.
-- `assets/` chứa favicon và ảnh hiệu ứng. `og-image.jpg` vẫn ở thư mục gốc để giữ nguyên URL chia sẻ.
+- `assets/` chứa favicon, ảnh hiệu ứng và ảnh xem trước khi chia sẻ `assets/images/og-image.jpg`.
 - `tests/` chứa kiểm thử Chrome cho các luồng chính và bố cục desktop/mobile.
 
 ## Public
-Triển khai `index.html`, `effects-preview.html`, `og-image.jpg`, `src/` và `assets/` lên hosting tĩnh, giữ nguyên cấu trúc thư mục. Không cần lệnh build. Múi giờ đồng hồ mặc định Việt Nam, sự kiện sử dụng múi giờ thiết bị. Đồng hồ và timer dựa trên thời gian thiết bị, không đồng bộ máy chủ. Sự kiện đã đặt không được lưu khi tải lại. Không có thông báo nền.
+Triển khai `index.html`, `effects-preview.html`, `src/` và `assets/` lên hosting tĩnh, giữ nguyên cấu trúc thư mục. Không cần lệnh build. Múi giờ đồng hồ mặc định Việt Nam, sự kiện sử dụng múi giờ thiết bị. Đồng hồ và timer dựa trên thời gian thiết bị, không đồng bộ máy chủ. Sự kiện đã đặt không được lưu khi tải lại. Không có thông báo nền.
 
 ### Màn chúc mừng
 
@@ -23,7 +23,7 @@ Kiểm tra luồng tích hợp với Node.js 22+ và Chrome bằng `node tests/c
 
 ### Ảnh xem trước khi chia sẻ
 
-Triển khai `og-image.jpg` cùng thư mục với `index.html`. Nếu đổi tên miền, cập nhật `og:url` và `og:image` trong `index.html` bằng URL HTTPS công khai tương ứng của trang và ảnh.
+Triển khai ảnh chia sẻ tại `assets/images/og-image.jpg`. Nếu đổi tên miền, cập nhật `og:url` và `og:image` trong `index.html` bằng URL HTTPS công khai tương ứng của trang và ảnh.
 
 ### Hình nền
 
