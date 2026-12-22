@@ -1,81 +1,50 @@
 # CountDown
-Frontend tĩnh HTML/CSS/JavaScript, không cần npm hay backend. Mở `index.html` trực tiếp hoặc chạy `python3 -m http.server 8000` từ thư mục gốc và truy cập http://localhost:8000.
+
+Ứng dụng đồng hồ, bấm giờ và đếm ngược trực tuyến viết bằng **React + Vite + TypeScript**, xuất tĩnh hoàn toàn (không cần backend).
+
+## Phát triển & Kiểm thử
+
+Yêu cầu Node.js 22+:
+
+```bash
+npm install
+npm run dev        # Chạy dev server tại http://localhost:5173
+npm run typecheck  # Kiểm tra kiểu TypeScript
+npm test           # Chạy unit & integration test (Vitest)
+npm run build      # Kiểm tra kiểu và build bản production ra dist/
+npm run test:smoke # Chạy kiểm thử E2E bằng headless Chrome trên dist/
+```
+
+Với `npm run test:smoke`, nếu Chrome nằm ở đường dẫn khác hãy đặt `CHROME_BIN`, hoặc trỏ tới server riêng qua `COUNTDOWN_BASE_URL` (có dấu `/` ở cuối).
+
+## Triển khai lên HawkHost (Static Hosting)
+
+1. Chạy `npm run build` để tạo thư mục `dist/`.
+2. Upload toàn bộ nội dung bên trong `dist/` (bao gồm cả file ẩn `.htaccess`) lên `public_html/` trên HawkHost.
+3. File `public/.htaccess` tự động được copy sang `dist/.htaccess` để rewrite mọi đường dẫn sạch (`/clock`, `/timer`, `/event`, `/settings`, `/effects-preview` và các route mở rộng sau này) về `/index.html` khi truy cập trực tiếp hoặc bấm F5.
 
 ## Cấu trúc mã nguồn
 
-- `index.html` là trang chính. `effects-preview.html` là trang thử dùng chung hiệu ứng.
-- `src/js/app.js` kết nối điều hướng, xem giờ, bấm giờ, đếm ngược sự kiện, chuông báo và cài đặt. Mỗi chức năng có tệp riêng trong `src/js/`.
-- `src/js/celebration/` tách cửa sổ chúc mừng, hoạt ảnh trên canvas và nhạc nền.
-- `src/css/site.css` nạp các nhóm CSS theo thứ tự. CSS của màn chúc mừng và trang thử nằm riêng trong `src/css/`.
-- `assets/` chứa favicon, ảnh hiệu ứng và ảnh xem trước khi chia sẻ `assets/images/og-image.jpg`.
-- `tests/` chứa kiểm thử Chrome cho các luồng chính và bố cục desktop/mobile.
+- `index.html` — Điểm vào Vite, giữ nguyên meta OG/Twitter và favicon (`/assets/icons/favicon.svg`).
+- `public/.htaccess` — Cấu hình SPA fallback cho LiteSpeed/Apache (HawkHost).
+- `public/assets/` — Tài nguyên tĩnh công khai (`favicon.svg`, `og-image.jpg`, `birthday-cake.webp`, `anniversary-ribbons.webp`).
+- `src/lib/` — Các module TypeScript thuần không phụ thuộc React:
+  - `time.ts` — Xử lý thời gian, định dạng đồng hồ/ngày Việt Nam, tách giây.
+  - `settings-storage.ts` — Đọc/ghi `localStorage` (`countdown.settings`).
+  - `wallpaper-storage.ts` — Đọc/ghi hình nền trên `IndexedDB` (`countdown.wallpaper`).
+  - `alarm.ts` — Chuông tổng hợp Web Audio 10 giây (24 nhịp 880/1320 Hz).
+  - `celebration/` — Chủ đề chúc mừng, hoạt ảnh Canvas (`particles.ts`) và nhạc nền Web Audio (`soundtrack.ts`).
+- `src/contexts/` — State dùng chung cấp ứng dụng (`Settings`, `Wallpaper`, `AudioCelebration`, `Timer`, `EventCountdown`) giúp chuyển route không mất trạng thái đang chạy.
+- `src/hooks/` — `useTicker`, `useReducedMotion`, `useInteractions` (glow panel & button ripple).
+- `src/components/` — `Layout`, `DigitDisplay`, `FxPanel`, `CelebrationDialog`.
+- `src/pages/` — 6 trang chức năng: `/` (`HomePage`), `/clock` (`ClockPage`), `/timer` (`TimerPage`), `/event` (`EventPage`), `/settings` (`SettingsPage`), `/effects-preview` (`EffectsPreviewPage`).
+- `src/styles/` — Bộ stylesheet giữ nguyên thiết kế V1–V14, cô lập shell chính với `/effects-preview`.
+- `tests/celebration-smoke.mjs` — Kiểm thử tích hợp Chrome CDP cho bản build `dist/`.
 
-## Public
-Triển khai `index.html`, `effects-preview.html`, `src/` và `assets/` lên hosting tĩnh, giữ nguyên cấu trúc thư mục. Không cần lệnh build. Múi giờ đồng hồ mặc định Việt Nam, sự kiện sử dụng múi giờ thiết bị. Đồng hồ và timer dựa trên thời gian thiết bị, không đồng bộ máy chủ. Sự kiện đã đặt không được lưu khi tải lại. Không có thông báo nền.
+## Tính năng chính
 
-### Màn chúc mừng
-
-Trong tab **Đếm ngược**, mở **Thiết lập sự kiện**, chọn dịp và ngày giờ rồi bấm **Áp dụng**. Form tự thu gọn khi áp dụng thành công. **Xem thử hiệu ứng** dùng nội dung đang điền mà không thay đổi bộ đếm đã áp dụng. Với ngày kỷ niệm, **Tên hiển thị** là tùy chọn và chỉ được lấy từ ô này. Hẹn giờ thông thường và dịp **Sự kiện khác** vẫn dùng chuông báo.
-
-Trong tab **Cài đặt → Hiệu ứng chúc mừng**, nút **Âm thanh** bật hoặc tắt âm thanh chúc mừng. Website lưu lựa chọn trên trình duyệt. Màn Năm mới và Sinh nhật dùng Web Audio, theo cài đặt âm thanh chung và âm lượng của website. Trình duyệt có thể yêu cầu tương tác trước khi phát. Pháo hoa Năm mới tự chạy, còn chế độ giảm chuyển động giữ lại lời chúc nhưng bỏ hoạt ảnh. Bản thử `effects-preview.html` dùng cùng mã và ảnh với trang chính.
-
-Kiểm tra luồng tích hợp với Node.js 22+ và Chrome bằng `node tests/celebration-smoke.mjs`. Nếu Chrome có tên hoặc đường dẫn khác, đặt `CHROME_BIN`. Để kiểm tra qua HTTP, đặt `COUNTDOWN_BASE_URL` thành địa chỉ máy chủ tĩnh, có dấu `/` ở cuối.
-
-### Ảnh xem trước khi chia sẻ
-
-Triển khai ảnh chia sẻ tại `assets/images/og-image.jpg`. Nếu đổi tên miền, cập nhật `og:url` và `og:image` trong `index.html` bằng URL HTTPS công khai tương ứng của trang và ảnh.
-
-### Hình nền
-
-Vào **Cài đặt → Hình nền** để chọn ảnh JPG, PNG hoặc WebP cho toàn bộ website. Điều chỉnh **Độ tối** để dễ đọc đồng hồ hoặc bấm **Khôi phục mặc định** để xóa ảnh đã chọn. Ảnh và độ tối chỉ lưu trên trình duyệt hiện tại, không tải lên máy chủ. Các màn chúc mừng vẫn dùng nền riêng.
-
-## V2 — Adaptive Responsive
-- Trang tự mở rộng theo nội dung, không khóa scroll. Màn hình đủ cao hiển thị trọn trang; màn hình thấp có scroll dọc.
-- Button 34–40px theo chiều cao viewport; thiết bị cảm ứng tối thiểu 40px.
-- Kiểm tra Chromium bằng HTML nhúng CSS/JS: 1920×1080, 1366×768, 1024×600, 390×844, 320×568 trên 4 trang, gồm chế độ đếm ngược trong trang đếm giờ. Không tràn ngang; hai kích thước desktop lớn không cuộn dọc. Bấm giờ: bắt đầu, tạm dừng, đặt lại đã kiểm tra.
-- Môi trường kiểm thử chặn URL file://, nên chưa xác minh tải tài nguyên qua hosting thực tế. Chưa public website.
-
-## V3 — Âm thanh hết giờ
-Chuông tổng hợp Web Audio phát một lần khi đếm ngược hoặc sự kiện đã áp dụng kết thúc. Bật/tắt và nghe thử trên hai trang. Cần tương tác với trang để trình duyệt cho phép âm thanh; tab bị treo, thiết bị ngủ hoặc chế độ im lặng có thể ngăn chuông. Không cần tải MP3.
-
-## V4 – Chuông lớn hơn
-Chuông triangle 880/1320 Hz, 12 nhịp khoảng 5 giây; âm lượng mặc định 85%, chỉnh 0–100% đồng bộ hai trang. Tắt âm thanh hoặc đặt lại bộ đếm sẽ dừng chuông. Âm lượng thực phụ thuộc thiết bị.
-
-## V5 — Chuông 10 giây
-24 nhịp luân phiên trong 10 giây, âm lượng mặc định 100%, điều chỉnh 0–100%. Tắt âm thanh hoặc đặt lại để dừng sớm. Nghe thử cũng kéo dài 10 giây.
-
-## V6 – Clock depth
-Thêm bóng nhiều lớp cho panel, ô số và chữ số ở cả bốn trang; giảm glow trên mobile. Không thay đổi kích thước, HTML hoặc JavaScript V5.
-
-## V7
-Tăng bóng nổi và ánh sáng đỏ cho đồng hồ; thêm phiên bản URL CSS để hạn chế cache cũ.
-
-
-## V8
-- Tách bộ chọn múi giờ lên phía trên cụm đồng hồ ở trang Xem giờ.
-- Giữ ngày tháng ở bên dưới để bố cục thoáng và cân đối hơn.
-- Cập nhật query string CSS sang `style.css?v=8` để giảm lỗi cache.
-
-## V9
-- Tab Cài đặt riêng cho múi giờ, âm thanh, âm lượng, nghe thử và dừng chuông. Tùy chọn lưu trên trình duyệt bằng localStorage.
-- Các trang đồng hồ không còn bộ điều khiển cài đặt.
-
-## V10
-- Ba nút âm thanh cùng hàng; âm lượng nằm trên hàng riêng. JavaScript giữ nguyên.
-
-
-## V11
-- Bỏ hai CTA trong hero trang chủ; giữ nguyên điều hướng và các chức năng khác.
-
-## V12
-- Chuyển form sự kiện ra ngoài, ngay trên khung đồng hồ. Giữ nguyên logic.
-
-
-## V13
-- Tách tab chế độ Bấm giờ / Đếm ngược ra ngoài khung đồng hồ.
-- Tách cụm nút Đặt lại / Bắt đầu / Tạm dừng ra dưới khung đồng hồ.
-- Giữ ô nhập thời lượng, số đồng hồ và trạng thái ở trong khung chính.
-- Cập nhật tham số CSS sang `style.css?v=13` để hạn chế cache.
-
-## V14
-- Căn nội dung từ trên xuống ở cả năm tab, giảm khoảng trống dưới header. Footer vẫn ở cuối khi nội dung ngắn; cuộn tự nhiên khi cần.
+- **URL sạch & tương thích ngược:** Hỗ trợ `/`, `/clock`, `/timer`, `/event`, `/settings`, `/effects-preview`; tự động chuyển hướng hash cũ (`/#clock` → `/clock`) và `/effects-preview.html` → `/effects-preview`.
+- **Xem giờ:** Múi giờ mặc định Việt Nam (GMT+7), hỗ trợ đổi múi giờ trong Cài đặt.
+- **Đếm giờ:** Bấm giờ và đếm ngược, giữ nguyên trạng thái khi chuyển giữa các trang.
+- **Đếm ngược sự kiện & Màn chúc mừng:** Hỗ trợ Năm mới, Sinh nhật, Ngày kỷ niệm và Sự kiện khác (chỉ báo chuông). Pháo hoa, confetti và nhạc nền Web Audio tôn trọng cài đặt âm thanh và `prefers-reduced-motion`.
+- **Hình nền tùy chỉnh:** Chọn ảnh JPG/PNG/WebP và chỉnh độ tối ngay trên trình duyệt (lưu trong IndexedDB, không tải lên máy chủ).
