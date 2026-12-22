@@ -159,11 +159,11 @@
 }
 
 /* V14 — consistent compact spacing below navigation on all pages. */
-main {
+body[data-app-shell="main"] main {
     padding-top: clamp(12px, 2.5vh, 28px);
 }
 @media (max-height: 700px) {
-    main {
+    body[data-app-shell="main"] main {
         padding-top: 10px;
     }
 }

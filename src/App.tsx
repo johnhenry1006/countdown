@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import {
     BrowserRouter,
     Navigate,
     Route,
     Routes,
     useLocation,
+    useMatch,
     useNavigate,
 } from "react-router-dom";
 import { CelebrationDialog } from "./components/CelebrationDialog";
@@ -44,25 +45,29 @@ function AppChrome() {
         registerCelebrationStopper,
     } = useAudioCelebration();
 
-    const isPreview = location.pathname === "/effects-preview";
+    const isPreview = Boolean(useMatch("/effects-preview"));
+    const isHome = Boolean(useMatch("/"));
 
     useGlobalButtonRipple(
         isPreview ? ".action, #celebration button" : ".btn, .tabs button, #celebration button",
     );
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         document.body.dataset.appShell = isPreview ? "preview" : "main";
         document.title = isPreview
             ? "CountDown — Xưởng hiệu ứng"
             : "CountDown — Làm chủ thời gian";
-    }, [isPreview]);
+        if (isPreview) {
+            closeCelebration();
+        }
+    }, [closeCelebration, isPreview]);
 
     useEffect(() => {
         const target = LEGACY_HASH_ROUTES[location.hash];
-        if (target && location.pathname === "/") {
+        if (target && isHome) {
             navigate(target, { replace: true });
         }
-    }, [location.hash, location.pathname, navigate]);
+    }, [isHome, location.hash, navigate]);
 
     return (
         <>

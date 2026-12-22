@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useMatch } from "react-router-dom";
 
 const NAV_ITEMS = [
     { to: "/", label: "Trang chủ", end: true },
@@ -9,9 +9,9 @@ const NAV_ITEMS = [
 ] as const;
 
 export function Layout() {
-    const location = useLocation();
-    const hideGeneralFeatures =
-        location.pathname === "/clock" || location.pathname === "/settings";
+    const isClock = Boolean(useMatch("/clock"));
+    const isSettings = Boolean(useMatch("/settings"));
+    const hideGeneralFeatures = isClock || isSettings;
 
     return (
         <>

@@ -20,7 +20,10 @@ const MIME = {
 async function startDistServer(distDir) {
   const indexPath = path.join(distDir, 'index.html');
   const server = http.createServer(async (req, res) => {
-    const pathname = decodeURIComponent((req.url || '/').split('?')[0]);
+    let pathname = '/';
+    try {
+      pathname = decodeURIComponent((req.url || '/').split('?')[0]);
+    } catch {}
     const safeRel = pathname.replace(/^\/+/, '');
     const candidate = path.resolve(distDir, safeRel);
     let filePath = indexPath;
@@ -148,6 +151,10 @@ try {
 
     assert(await evaluate('!document.querySelector("header .top") && !document.querySelector("header").textContent.includes("Bắt đầu ngay")'));
     assert(await evaluate('document.querySelectorAll("header nav a").length===5'));
+    assert(
+      await evaluate('!document.getElementById("clockDigits").closest(".panel").contains(document.getElementById("dateText"))'),
+      'Live clock date sits outside the number panel',
+    );
 
     const clockMetrics = (id, expectedCells) => evaluate(`(() => {
       const cells=[...document.querySelectorAll("#${id} .digit")], first=cells[0];
@@ -363,6 +370,17 @@ try {
     assert(await timerStatusIsEmpty(), 'Switching timer modes keeps the idle status empty');
     assert(Math.abs((await digitRowWidth('timerDigits')) - timerRowWidth) < 1, 'Countdown mode keeps the same width as stopwatch mode');
     assert(await labelsBelowCards('timerDigits', 3), 'Countdown mode keeps its labels below the cards');
+    await setInputValue('hours', '999');
+    await setInputValue('minutes', '59');
+    await setInputValue('seconds', '59');
+    assert(await evaluate(`(() => {
+      const digit = document.querySelector('#timerDigits .digit'), card = digit.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(digit.querySelector('strong'));
+      const rects = range.getClientRects();
+      return rects.length === 1 && rects[0].left >= card.left && rects[0].right <= card.right;
+    })()`), 'Timer keeps 999h on one line');
+    await setInputValue('hours', '0');
     await setInputValue('minutes', '0');
     await setInputValue('seconds', '1');
     await click('start');
@@ -466,6 +484,18 @@ try {
     await click('return');
     await waitFor('!' + isOpen);
 
+    // Visit /effects-preview while wallpaper is active to verify shell isolation
+    await send('Page.navigate', {url: new URL('effects-preview', site).href});
+    await waitFor('document.title.includes("Xưởng hiệu ứng") && document.body.dataset.appShell==="preview" && !!document.getElementById("celebration")');
+    assert(await evaluate('!getComputedStyle(document.body,"::before").backgroundImage.includes("blob:")'), 'Preview shell does not show custom wallpaper');
+    await click('now');
+    await waitFor(isOpen);
+    await expectText('greeting', 'Chúc mừng năm mới!');
+    await click('return');
+    await waitFor('!' + isOpen);
+    await evaluate('document.querySelector("header .back").click()');
+    await waitFor('location.pathname==="/" && document.body.dataset.appShell==="main"');
+
     await navTo('/settings', 'settings');
     await click('wallpaperReset');
     await waitFor('!document.body.classList.contains("has-wallpaper")');
@@ -473,13 +503,6 @@ try {
     await send('Page.reload');
     await waitFor('document.readyState==="complete" && document.getElementById("wallpaperReset").disabled');
     assert(await evaluate('!document.body.classList.contains("has-wallpaper")'));
-
-    // Effects preview studio on clean URL /effects-preview
-    await send('Page.navigate', {url: new URL('effects-preview', site).href});
-    await waitFor('document.title.includes("Xưởng hiệu ứng") && !!document.getElementById("celebration")');
-    await click('now');
-    await waitFor(isOpen);
-    await expectText('greeting', 'Chúc mừng năm mới!');
     assert.deepEqual(errors, []);
     console.log('Chrome: clean URLs, SPA reload, wallpaper, clocks, events, settings, mobile, reduced motion, and demo.');
   } finally {

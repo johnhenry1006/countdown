@@ -21,7 +21,7 @@ export interface CelebrationRequest {
 
 export interface AudioCelebrationContextValue {
     alarm: AlarmEngine;
-    ring: () => void;
+    ring: (overrides?: { enabled?: boolean; volume?: number }) => void;
     stopAllAudio: () => void;
     stopCelebrationSound: () => void;
     unlockAudio: () => Promise<boolean>;
@@ -62,12 +62,15 @@ export function AudioCelebrationProvider({ children }: { children: ReactNode }) 
 
     const unlockAudio = useCallback(() => alarm.unlock(), [alarm]);
 
-    const ring = useCallback(() => {
-        alarm.ring({
-            enabled: settingsRef.current.alarmEnabled,
-            volume: settingsRef.current.alarmVolume,
-        });
-    }, [alarm]);
+    const ring = useCallback(
+        (overrides?: { enabled?: boolean; volume?: number }) => {
+            alarm.ring({
+                enabled: overrides?.enabled ?? settingsRef.current.alarmEnabled,
+                volume: overrides?.volume ?? settingsRef.current.alarmVolume,
+            });
+        },
+        [alarm],
+    );
 
     const openCelebration = useCallback(
         (

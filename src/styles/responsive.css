@@ -7,19 +7,19 @@
 html {
     min-height: 100%;
 }
-body {
+body[data-app-shell="main"] {
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
 }
-header {
+body[data-app-shell="main"] header {
     width: 100%;
     flex: 0 0 auto;
     margin: 0 auto;
     padding: var(--space) clamp(16px, 3vw, 32px);
 }
-main {
+body[data-app-shell="main"] main {
     width: 100%;
     min-width: 0;
     flex: 1 0 auto;
@@ -29,7 +29,7 @@ main {
     flex-direction: column;
     justify-content: flex-start;
 }
-footer {
+body[data-app-shell="main"] footer {
     flex: 0 0 auto;
     padding: 12px 16px;
 }
@@ -59,19 +59,19 @@ nav a {
     min-width: 0;
     padding: 4px 10px;
 }
-.hero {
+body[data-app-shell="main"] .hero {
     margin: 0 0 var(--space);
     gap: var(--space);
 }
-h1 {
+body[data-app-shell="main"] h1 {
     font-size: clamp(32px, min(5vw, 7.5vh), 68px);
     margin: 12px 0;
 }
-p {
+body[data-app-shell="main"] p {
     font-size: clamp(15px, 1.6vw, 18px);
     margin: 10px 0;
 }
-.eyebrow {
+body[data-app-shell="main"] .eyebrow {
     padding: 6px 12px;
 }
 .art {
@@ -155,13 +155,13 @@ select {
     min-height: 20px;
 }
 @media (max-height: 700px) and (min-width: 781px) {
-    header {
+    body[data-app-shell="main"] header {
         padding-block: 10px;
     }
-    main {
+    body[data-app-shell="main"] main {
         padding-top: 10px;
     }
-    .hero p {
+    body[data-app-shell="main"] .hero p {
         margin: 6px 0;
     }
     .features {
@@ -171,15 +171,15 @@ select {
         width: 36px;
         height: 36px;
     }
-    .intro {
+    body[data-app-shell="main"] .intro {
         margin-bottom: 12px;
     }
-    footer {
+    body[data-app-shell="main"] footer {
         padding-block: 8px;
     }
 }
 @media (max-width: 780px) {
-    header {
+    body[data-app-shell="main"] header {
         gap: 8px 16px;
     }
     nav {
@@ -188,10 +188,10 @@ select {
         overflow: visible;
         gap: 6px 16px;
     }
-    main {
+    body[data-app-shell="main"] main {
         justify-content: flex-start;
     }
-    .hero {
+    body[data-app-shell="main"] .hero {
         grid-template-columns: 1fr;
     }
     .features {

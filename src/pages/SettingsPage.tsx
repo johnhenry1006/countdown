@@ -45,7 +45,7 @@ export function SettingsPage() {
         }
         if (await unlockAudio()) {
             setSoundTestLabel("Nghe thử (10s)");
-            ring();
+            ring({ enabled: true });
         } else {
             setSoundTestLabel("Không thể phát âm thanh");
         }

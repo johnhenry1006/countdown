@@ -95,7 +95,7 @@
 }
 
 /* A user-selected photo replaces the decorative sweep, not the celebration layers. */
-body.has-wallpaper::before {
+body[data-app-shell="main"].has-wallpaper::before {
     inset: 0;
     width: auto;
     height: auto;

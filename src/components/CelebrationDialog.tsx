@@ -134,8 +134,15 @@ export function CelebrationDialog({
             dialog.removeEventListener("close", handleClose);
             registerStopper?.(null);
             cancelEffects();
+            if (dialog.open) {
+                dialog.close();
+            }
+            if (!audioInterface && audioCtxRef.current) {
+                void Promise.resolve(audioCtxRef.current.close()).catch(() => {});
+                audioCtxRef.current = undefined;
+            }
         };
-    }, [cancelEffects, registerStopper]);
+    }, [audioInterface, cancelEffects, registerStopper]);
 
     useEffect(() => {
         const dialog = dialogRef.current;

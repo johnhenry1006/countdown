@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CelebrationDialog } from "../components/CelebrationDialog";
-import type { CelebrationRequest } from "../contexts/AudioCelebrationContext";
+import {
+    useAudioCelebration,
+    type CelebrationRequest,
+} from "../contexts/AudioCelebrationContext";
 import { usePanelGlow } from "../hooks/useInteractions";
 import { prefersReducedMotion } from "../hooks/useReducedMotion";
 import type { CelebrationThemeId } from "../lib/celebration/themes";
@@ -31,6 +34,7 @@ export function EffectsPreviewPage() {
     const [status, setStatus] = useState("");
     const [request, setRequest] = useState<CelebrationRequest | null>(null);
 
+    const { alarm } = useAudioCelebration();
     const clockRef = useRef<HTMLElement | null>(null);
     const startBtnRef = useRef<HTMLButtonElement | null>(null);
     const nowBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -63,13 +67,16 @@ export function EffectsPreviewPage() {
     const openNow = useCallback(
         (theme: CelebrationThemeId, trigger: Element | null) => {
             clearTimers();
+            if (theme !== "anniversary") {
+                void alarm.unlock();
+            }
             setRequest({
                 id: ++seqRef.current,
                 theme,
                 trigger,
             });
         },
-        [clearTimers],
+        [alarm, clearTimers],
     );
 
     const handleSelectPreset = (theme: CelebrationThemeId) => {
@@ -79,6 +86,9 @@ export function EffectsPreviewPage() {
 
     const handleStart = () => {
         clearTimers();
+        if (selected !== "anniversary") {
+            void alarm.unlock();
+        }
         const end = performance.now() + 3000;
         const activeTheme = selected;
         setTicking(true);
@@ -198,6 +208,7 @@ export function EffectsPreviewPage() {
                     setRequest(null);
                     reset();
                 }}
+                audioInterface={alarm}
                 audioAllowed={() => true}
                 volume={() => 1}
                 showControls

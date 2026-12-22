@@ -7,7 +7,7 @@ import {
     useState,
     type ReactNode,
 } from "react";
-import { useLocation } from "react-router-dom";
+import { useMatch } from "react-router-dom";
 import { prefersReducedMotion } from "../hooks/useReducedMotion";
 import { useTicker } from "../hooks/useTicker";
 import {
@@ -55,7 +55,9 @@ const EventCountdownContext = createContext<EventCountdownContextValue | null>(n
 export function EventCountdownProvider({ children }: { children: ReactNode }) {
     const { settings } = useSettings();
     const { openCelebration, ring, unlockAudio } = useAudioCelebration();
-    const location = useLocation();
+    const isHome = Boolean(useMatch("/"));
+    const isEventPage = Boolean(useMatch("/event"));
+    const isPreview = Boolean(useMatch("/effects-preview"));
     const now = useTicker(150);
 
     const [newYearDate] = useState(() => getNextNewYear());
@@ -118,7 +120,7 @@ export function EventCountdownProvider({ children }: { children: ReactNode }) {
             setEventStatus("Sự kiện đã đến!");
             if (appliedEvent.type === "generic") {
                 ring();
-            } else {
+            } else if (!isPreview) {
                 scheduleCelebration(
                     {
                         target: appliedEvent.target,
@@ -133,8 +135,8 @@ export function EventCountdownProvider({ children }: { children: ReactNode }) {
         if (!builtInNewYearReached && newYearTarget <= now) {
             setBuiltInNewYearReached(true);
             const onBuiltInPage =
-                location.pathname === "/" ||
-                (location.pathname === "/event" &&
+                isHome ||
+                (isEventPage &&
                     !eventArmed &&
                     appliedEvent.target === newYearTarget);
             if (onBuiltInPage && !appliedReached) {
@@ -151,7 +153,9 @@ export function EventCountdownProvider({ children }: { children: ReactNode }) {
         appliedEvent,
         builtInNewYearReached,
         eventArmed,
-        location.pathname,
+        isEventPage,
+        isHome,
+        isPreview,
         newYearTarget,
         now,
         ring,

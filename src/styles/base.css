@@ -7,7 +7,7 @@
 * {
     box-sizing: border-box;
 }
-body {
+body[data-app-shell="main"] {
     margin: 0;
     font-family:
         Inter,
@@ -21,7 +21,7 @@ body {
     color: #fff;
     min-height: 100vh;
 }
-body:before {
+body[data-app-shell="main"]:before {
     content: "";
     position: fixed;
     z-index: -1;
@@ -35,7 +35,7 @@ body:before {
     transform: rotate(-7deg);
     opacity: 0.65;
 }
-header {
+body[data-app-shell="main"] header {
     max-width: 1320px;
     margin: auto;
     padding: 24px 32px;
@@ -44,7 +44,7 @@ header {
     justify-content: space-between;
     gap: 20px;
 }
-.brand {
+body[data-app-shell="main"] .brand {
     font-weight: 850;
     font-size: 28px;
     letter-spacing: -1.5px;
@@ -110,7 +110,7 @@ select:focus-visible {
     outline: 3px solid #ff8c96;
     outline-offset: 4px;
 }
-main {
+body[data-app-shell="main"] main {
     max-width: 1180px;
     margin: auto;
     padding: 42px 24px 0;
@@ -119,14 +119,14 @@ main {
 [hidden] {
     display: none !important;
 }
-.hero {
+body[data-app-shell="main"] .hero {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
     align-items: center;
     gap: 30px;
     margin: 15px 0 30px;
 }
-.eyebrow {
+body[data-app-shell="main"] .eyebrow {
     display: inline-block;
     border: 1px solid #a6202c;
     background: #3e0d14;
@@ -137,17 +137,17 @@ main {
     letter-spacing: 1.4px;
     color: #ffc4c9;
 }
-h1 {
+body[data-app-shell="main"] h1 {
     font-size: clamp(38px, 5.2vw, 76px);
     letter-spacing: -0.045em;
     line-height: 1.08;
     margin: 20px 0;
 }
-em {
+body[data-app-shell="main"] em {
     color: var(--red);
     font-style: italic;
 }
-p {
+body[data-app-shell="main"] p {
     color: var(--muted);
     line-height: 1.6;
     font-size: 18px;
@@ -331,14 +331,14 @@ select {
     font-size: 15px;
     min-height: 24px;
 }
-footer {
+body[data-app-shell="main"] footer {
     text-align: center;
     color: #a99da0;
     font-size: 13px;
     padding: 22px 16px 30px;
 }
 @media (max-width: 780px) {
-    header {
+    body[data-app-shell="main"] header {
         flex-wrap: wrap;
         padding: 18px 20px;
     }
@@ -350,10 +350,10 @@ footer {
     nav a {
         font-size: 14px;
     }
-    main {
+    body[data-app-shell="main"] main {
         padding: 20px 16px 0;
     }
-    .hero {
+    body[data-app-shell="main"] .hero {
         grid-template-columns: 1fr;
         gap: 0;
     }
