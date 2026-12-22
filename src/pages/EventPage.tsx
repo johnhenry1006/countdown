@@ -1,0 +1,130 @@
+import { useRef, type FormEvent } from "react";
+import { DigitDisplay } from "../components/DigitDisplay";
+import { FxPanel } from "../components/FxPanel";
+import { useEventCountdown } from "../contexts/EventCountdownContext";
+import type { EventOccasion } from "../lib/celebration/themes";
+import { splitSeconds } from "../lib/time";
+
+export function EventPage() {
+    const {
+        eventSeconds,
+        eventEnding,
+        eventTitle,
+        eventStatus,
+        setupOpen,
+        setSetupOpen,
+        draft,
+        setDraftField,
+        formError,
+        applyEvent,
+        previewEvent,
+    } = useEventCountdown();
+
+    const formRef = useRef<HTMLFormElement | null>(null);
+    const toggleRef = useRef<HTMLElement | null>(null);
+    const previewBtnRef = useRef<HTMLButtonElement | null>(null);
+
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const applied = applyEvent();
+        if (applied && formRef.current?.contains(document.activeElement)) {
+            toggleRef.current?.focus();
+        }
+    };
+
+    return (
+        <section id="event" className="page">
+            <div className="intro">
+                <span className="eyebrow">⌛ &nbsp; ĐẾM NGƯỢC SỰ KIỆN</span>
+                <h1>
+                    Khoảnh khắc <em>đặc biệt</em>
+                </h1>
+                <p>Chọn ngày giờ và cùng chờ đón sự kiện của bạn.</p>
+            </div>
+            <details
+                id="eventSetup"
+                className="event-setup"
+                open={setupOpen}
+                onToggle={(e) => setSetupOpen(e.currentTarget.open)}
+            >
+                <summary ref={toggleRef} className="btn" id="eventSetupToggle">
+                    Thiết lập sự kiện
+                </summary>
+                <form ref={formRef} id="eventForm" className="event-form" onSubmit={handleSubmit}>
+                    <label>
+                        Tên sự kiện
+                        <input
+                            id="eventName"
+                            maxLength={80}
+                            required
+                            value={draft.name}
+                            onChange={(e) => setDraftField("name", e.target.value)}
+                        />
+                    </label>
+                    <label>
+                        Ngày giờ (theo thiết bị)
+                        <input
+                            type="datetime-local"
+                            id="eventDate"
+                            required
+                            value={draft.date}
+                            onChange={(e) => setDraftField("date", e.target.value)}
+                        />
+                    </label>
+                    <label>
+                        Dịp
+                        <select
+                            id="eventType"
+                            value={draft.type}
+                            onChange={(e) =>
+                                setDraftField("type", e.target.value as EventOccasion)
+                            }
+                        >
+                            <option value="newyear">Năm mới</option>
+                            <option value="birthday">Sinh nhật</option>
+                            <option value="anniversary">Ngày kỷ niệm</option>
+                            <option value="generic">Sự kiện khác · Chỉ báo hết giờ</option>
+                        </select>
+                    </label>
+                    <label id="eventDisplayNameField" hidden={draft.type !== "anniversary"}>
+                        Tên hiển thị (không bắt buộc)
+                        <input
+                            id="eventDisplayName"
+                            maxLength={80}
+                            placeholder="Ví dụ: Linh và An"
+                            value={draft.displayName}
+                            onChange={(e) => setDraftField("displayName", e.target.value)}
+                        />
+                    </label>
+                    <p id="eventFormError" role="alert" hidden={!formError}>
+                        {formError}
+                    </p>
+                    <div className="event-actions">
+                        <button
+                            ref={previewBtnRef}
+                            className="btn"
+                            id="eventPreview"
+                            type="button"
+                            hidden={draft.type === "generic"}
+                            onClick={() => previewEvent(previewBtnRef.current)}
+                        >
+                            Xem thử hiệu ứng
+                        </button>
+                        <button className="btn primary" type="submit">
+                            Áp dụng
+                        </button>
+                    </div>
+                </form>
+            </details>
+            <h2 className="clock-caption" id="eventTitle">
+                {eventTitle}
+            </h2>
+            <FxPanel ending={eventEnding} endingSecond={eventSeconds}>
+                <DigitDisplay id="eventDigits" values={splitSeconds(eventSeconds, true)} showDays />
+            </FxPanel>
+            <p className="clock-status" id="eventStatus" role="status">
+                {eventStatus}
+            </p>
+        </section>
+    );
+}
