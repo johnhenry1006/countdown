@@ -247,6 +247,20 @@ body[data-app-shell="preview"] .presets legend {
     color: var(--soft);
     font-weight: 750;
 }
+body[data-app-shell="preview"] .preset-groups {
+    clear: both;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+body[data-app-shell="preview"] .preset-group-title {
+    margin: 0 0 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #ff9ca9;
+}
 body[data-app-shell="preview"] .preset-grid {
     clear: both;
     display: grid;

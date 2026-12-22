@@ -4,14 +4,32 @@ import { DateTimePicker } from "../components/DateTimePicker";
 import { DigitDisplay } from "../components/DigitDisplay";
 import { FxPanel } from "../components/FxPanel";
 import { useEventCountdown } from "../contexts/EventCountdownContext";
-import type { EventOccasion } from "../lib/celebration/themes";
+import {
+    CELEBRATION_THEMES,
+    CELEBRATION_THEME_ORDER,
+    OCCASION_GROUPS,
+    type EventOccasion,
+} from "../lib/celebration/themes";
 import { splitSeconds } from "../lib/time";
 
+const GROUP_LABEL_BY_ID = Object.fromEntries(
+    OCCASION_GROUPS.map((g) => [g.id, g.label]),
+);
+
 const EVENT_OCCASION_OPTIONS: readonly SelectOption<EventOccasion>[] = [
-    { value: "newyear", label: "Năm mới" },
-    { value: "birthday", label: "Sinh nhật" },
-    { value: "anniversary", label: "Ngày kỷ niệm" },
-    { value: "generic", label: "Sự kiện khác · Chỉ báo hết giờ" },
+    ...CELEBRATION_THEME_ORDER.map((id) => {
+        const theme = CELEBRATION_THEMES[id];
+        return {
+            value: id as EventOccasion,
+            label: theme.dropdownLabel,
+            group: GROUP_LABEL_BY_ID[theme.group],
+        };
+    }),
+    {
+        value: "generic",
+        label: "Sự kiện khác · Chỉ báo hết giờ",
+        group: GROUP_LABEL_BY_ID.personal,
+    },
 ];
 
 export function EventPage() {

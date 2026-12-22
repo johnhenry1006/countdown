@@ -96,4 +96,25 @@ describe("CustomSelect", () => {
         expect(trigger).toHaveAttribute("aria-labelledby");
         expect(trigger.getAttribute("aria-labelledby")).toContain("occasion-label");
     });
+
+    it("renders option group headers and skips them during keyboard navigation", () => {
+        const onChange = vi.fn();
+        const grouped = [
+            { value: "newyear", label: "Năm mới", group: "Ngày lễ chính thức" },
+            { value: "tet", label: "Tết Nguyên Đán", group: "Ngày lễ chính thức" },
+            { value: "midautumn", label: "Tết Trung Thu", group: "Ngày lễ văn hóa" },
+        ] as const;
+
+        render(<CustomSelect id="eventType" value="newyear" options={grouped} onChange={onChange} />);
+        const trigger = screen.getByRole("button");
+        fireEvent.keyDown(trigger, { key: "ArrowDown" });
+
+        expect(screen.getByText("Ngày lễ chính thức")).toHaveAttribute("role", "presentation");
+        expect(screen.getByText("Ngày lễ văn hóa")).toHaveAttribute("role", "presentation");
+
+        fireEvent.keyDown(trigger, { key: "ArrowDown" });
+        fireEvent.keyDown(trigger, { key: "ArrowDown" });
+        fireEvent.keyDown(trigger, { key: "Enter" });
+        expect(onChange).toHaveBeenCalledWith("midautumn");
+    });
 });

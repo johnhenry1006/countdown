@@ -131,6 +131,24 @@
     overflow-y: auto;
 }
 
+.custom-select__group-label {
+    padding: 8px 10px 4px;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ff9caa;
+    border-top: 1px solid rgba(143, 59, 73, 0.35);
+    user-select: none;
+}
+
+.custom-select__group-label:first-child {
+    margin-top: 0;
+    padding-top: 4px;
+    border-top: 0;
+}
+
 .custom-select__option {
     display: flex;
     align-items: center;

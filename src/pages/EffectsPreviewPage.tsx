@@ -7,25 +7,21 @@ import {
 } from "../contexts/AudioCelebrationContext";
 import { usePanelGlow } from "../hooks/useInteractions";
 import { prefersReducedMotion } from "../hooks/useReducedMotion";
-import type { CelebrationThemeId } from "../lib/celebration/themes";
+import {
+    CELEBRATION_THEMES,
+    CELEBRATION_THEME_ORDER,
+    OCCASION_GROUPS,
+    type CelebrationThemeId,
+} from "../lib/celebration/themes";
 import { pad } from "../lib/time";
+import { getNextHolidayDate } from "../lib/vietnam-holidays";
 
-const SCENARIOS: Record<CelebrationThemeId, string> = {
-    newyear: "Năm mới",
-    birthday: "Sinh nhật",
-    anniversary: "Ngày kỷ niệm",
-};
-
-const PRESETS: readonly {
-    theme: CelebrationThemeId;
-    icon: string;
-    title: string;
-    desc: string;
-}[] = [
-    { theme: "newyear", icon: "✦", title: "Năm mới", desc: "Pháo hoa đỏ và vàng kim" },
-    { theme: "birthday", icon: "✧", title: "Sinh nhật", desc: "Ánh nến và confetti" },
-    { theme: "anniversary", icon: "∞", title: "Ngày kỷ niệm", desc: "Hai dải sáng gặp nhau" },
-];
+const GROUPED_PRESETS = OCCASION_GROUPS.map((group) => ({
+    ...group,
+    items: CELEBRATION_THEME_ORDER.filter(
+        (id) => CELEBRATION_THEMES[id].group === group.id,
+    ).map((id) => CELEBRATION_THEMES[id]),
+}));
 
 export function EffectsPreviewPage() {
     const [selected, setSelected] = useState<CelebrationThemeId>("newyear");
@@ -67,12 +63,14 @@ export function EffectsPreviewPage() {
     const openNow = useCallback(
         (theme: CelebrationThemeId, trigger: Element | null) => {
             clearTimers();
-            if (theme !== "anniversary") {
+            if (CELEBRATION_THEMES[theme].hasSound) {
                 void alarm.unlock();
             }
+            const nextDate = getNextHolidayDate(theme);
             setRequest({
                 id: ++seqRef.current,
                 theme,
+                year: nextDate?.getFullYear(),
                 trigger,
             });
         },
@@ -86,7 +84,7 @@ export function EffectsPreviewPage() {
 
     const handleStart = () => {
         clearTimers();
-        if (selected !== "anniversary") {
+        if (CELEBRATION_THEMES[selected].hasSound) {
             void alarm.unlock();
         }
         const end = performance.now() + 3000;
@@ -129,7 +127,8 @@ export function EffectsPreviewPage() {
                             <em>chạm mốc.</em>
                         </h1>
                         <p className="intro">
-                            Chọn một dịp, thử ba giây cuối và xem lời chúc mở ra trên toàn màn hình.
+                            Chọn một dịp lễ Việt Nam hoặc sự kiện cá nhân, thử ba giây cuối và xem
+                            hiệu ứng mở ra trên toàn màn hình.
                         </p>
                     </div>
                     <section
@@ -144,7 +143,7 @@ export function EffectsPreviewPage() {
                                 <i className="dot" aria-hidden="true" />
                                 Đồng hồ thử
                             </span>
-                            <span id="scenario">{SCENARIOS[selected]}</span>
+                            <span id="scenario">{CELEBRATION_THEMES[selected].label}</span>
                         </div>
                         <div className="digits" aria-hidden="true">
                             <strong>00</strong>
@@ -179,29 +178,38 @@ export function EffectsPreviewPage() {
                 </section>
                 <fieldset className="presets">
                     <legend>Chọn màn chúc mừng</legend>
-                    <div className="preset-grid" id="presets">
-                        {PRESETS.map((preset) => (
-                            <button
-                                key={preset.theme}
-                                className="preset"
-                                type="button"
-                                data-theme={preset.theme}
-                                aria-pressed={selected === preset.theme}
-                                onClick={() => handleSelectPreset(preset.theme)}
-                            >
-                                <span className="preset-icon" aria-hidden="true">
-                                    {preset.icon}
-                                </span>
-                                <span>
-                                    <b>{preset.title}</b>
-                                    <small>{preset.desc}</small>
-                                </span>
-                            </button>
+                    <div className="preset-groups" id="presets">
+                        {GROUPED_PRESETS.map((group) => (
+                            <div key={group.id} className="preset-group">
+                                <h2 className="preset-group-title">{group.label}</h2>
+                                <div className="preset-grid">
+                                    {group.items.map((preset) => (
+                                        <button
+                                            key={preset.id}
+                                            className="preset"
+                                            type="button"
+                                            data-theme={preset.id}
+                                            aria-pressed={selected === preset.id}
+                                            onClick={() => handleSelectPreset(preset.id)}
+                                        >
+                                            <span className="preset-icon" aria-hidden="true">
+                                                {preset.previewIcon}
+                                            </span>
+                                            <span>
+                                                <b>{preset.label}</b>
+                                                <small>{preset.previewDesc}</small>
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                         ))}
                     </div>
                 </fieldset>
             </main>
-            <footer>Bản xem thử độc lập · Màn Năm mới và Sinh nhật có âm thanh</footer>
+            <footer>
+                Bản xem thử độc lập · Các dịp lễ Việt Nam đều có hiệu ứng hình ảnh và giai điệu riêng
+            </footer>
             <CelebrationDialog
                 request={request}
                 onClose={() => {

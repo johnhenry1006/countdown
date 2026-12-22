@@ -33,6 +33,112 @@ html:has(#celebration[open]), body:has(#celebration[open]) {
     --accent: #ffb5c3;
     --wash: #531c39;
 }
+#celebration[data-theme="tet"] {
+    --accent: #ffe07a;
+    --wash: #75171d;
+}
+#celebration[data-theme="hungkings"] {
+    --accent: #f3c875;
+    --wash: #4d2f12;
+}
+#celebration[data-theme="reunification"] {
+    --accent: #ffe169;
+    --wash: #6d141c;
+}
+#celebration[data-theme="laborday"] {
+    --accent: #ffd982;
+    --wash: #5c2818;
+}
+#celebration[data-theme="nationalday"] {
+    --accent: #ffe45e;
+    --wash: #7b111b;
+}
+#celebration[data-theme="womensday"] {
+    --accent: #ffb6d5;
+    --wash: #662044;
+}
+#celebration[data-theme="childrensday"] {
+    --accent: #9be8ff;
+    --wash: #223061;
+}
+#celebration[data-theme="midautumn"] {
+    --accent: #ffe28a;
+    --wash: #1d2754;
+}
+#celebration[data-theme="vnwomensday"] {
+    --accent: #ffc2da;
+    --wash: #5e1d40;
+}
+#celebration[data-theme="teachersday"] {
+    --accent: #ffdca0;
+    --wash: #4b2520;
+}
+#celebration[data-theme="christmas"] {
+    --accent: #c8f0ff;
+    --wash: #123b34;
+}
+#celebration .holiday-emblem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 10px auto 6px;
+}
+#celebration .holiday-svg {
+    width: clamp(148px, 28vw, 210px);
+    height: auto;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42));
+}
+#celebration .holiday-emblem--tet .holiday-svg {
+    width: clamp(190px, 34vw, 260px);
+}
+#celebration .holiday-emblem--christmas .christmas-scene {
+    display: block;
+    width: clamp(200px, 34vw, 290px);
+    height: auto;
+    margin: 2px auto 0;
+    filter: drop-shadow(0 18px 28px rgba(4, 16, 14, 0.72));
+    animation: ribbon-reveal 0.9s ease-out both;
+}
+#celebration .holiday-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: rgba(15, 8, 13, 0.55);
+    color: var(--accent);
+    font: 800 11px/1.3 system-ui, sans-serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+#celebration .holiday-spin-slow {
+    animation: holiday-spin 36s linear infinite;
+}
+#celebration .holiday-pulse {
+    animation: holiday-pulse 3s ease-in-out infinite alternate;
+}
+#celebration .holiday-float {
+    animation: holiday-float 4.2s ease-in-out infinite alternate;
+}
+#celebration .holiday-sway {
+    transform-origin: 148px 66px;
+    animation: holiday-sway 3.2s ease-in-out infinite alternate;
+}
+@keyframes holiday-spin {
+    to { transform: rotate(360deg); }
+}
+@keyframes holiday-pulse {
+    from { transform: scale(0.97); }
+    to { transform: scale(1.03); }
+}
+@keyframes holiday-float {
+    from { transform: translateY(4px); }
+    to { transform: translateY(-6px); }
+}
+@keyframes holiday-sway {
+    from { transform: translate(148px, 92px) rotate(-7deg); }
+    to { transform: translate(148px, 92px) rotate(7deg); }
+}
 #celebration #particles {
     position: absolute;
     inset: 0;

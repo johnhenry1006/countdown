@@ -16,6 +16,7 @@ import {
     type EventOccasion,
 } from "../lib/celebration/themes";
 import { getNextNewYear, toLocalDateTimeInput } from "../lib/time";
+import { getNextHolidayDate } from "../lib/vietnam-holidays";
 import { useAudioCelebration } from "./AudioCelebrationContext";
 import { useSettings } from "./SettingsContext";
 
@@ -164,6 +165,7 @@ export function EventCountdownProvider({ children }: { children: ReactNode }) {
 
     const setDraftField = useCallback(
         <K extends keyof EventDraft>(field: K, value: EventDraft[K]) => {
+            let clearedError = false;
             setDraft((prev) => {
                 const next = { ...prev, [field]: value };
                 if (field === "type") {
@@ -171,11 +173,16 @@ export function EventCountdownProvider({ children }: { children: ReactNode }) {
                     if (prev.name === OCCASION_LABELS[prev.type]) {
                         next.name = OCCASION_LABELS[nextType];
                     }
+                    const nextHoliday = getNextHolidayDate(nextType);
+                    if (nextHoliday) {
+                        next.date = toLocalDateTimeInput(nextHoliday);
+                        clearedError = true;
+                    }
                 }
                 draftRef.current = next;
                 return next;
             });
-            if (field === "date") {
+            if (field === "date" || clearedError) {
                 setFormError("");
             }
         },

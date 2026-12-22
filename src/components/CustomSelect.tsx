@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 export interface SelectOption<T extends string = string> {
     value: T;
     label: string;
+    group?: string;
 }
 
 export interface CustomSelectProps<T extends string = string> {
@@ -46,6 +47,14 @@ export function CustomSelect<T extends string = string>({
         document.addEventListener("mousedown", onPointerDown);
         return () => document.removeEventListener("mousedown", onPointerDown);
     }, [open]);
+
+    useEffect(() => {
+        if (!open) return;
+        const activeEl = rootRef.current?.querySelector<HTMLElement>(
+            `#${CSS.escape(`${listboxId}-opt-${activeIndex}`)}`,
+        );
+        activeEl?.scrollIntoView?.({ block: "nearest" });
+    }, [open, activeIndex, listboxId]);
 
     const openMenu = () => {
         setActiveIndex(selectedIndex);
@@ -174,22 +183,33 @@ export function CustomSelect<T extends string = string>({
                     {options.map((opt, idx) => {
                         const isSelected = opt.value === value;
                         const isActive = idx === activeIndex;
+                        const prevGroup = idx > 0 ? options[idx - 1].group : undefined;
+                        const showGroupHeader = Boolean(opt.group && opt.group !== prevGroup);
                         return (
-                            <li
-                                key={opt.value}
-                                id={`${listboxId}-opt-${idx}`}
-                                role="option"
-                                aria-selected={isSelected}
-                                className={`custom-select__option${isSelected ? " is-selected" : ""}${isActive ? " is-active" : ""}`}
-                                onMouseEnter={() => setActiveIndex(idx)}
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => selectOption(opt.value)}
-                            >
-                                <span className="custom-select__check" aria-hidden="true">
-                                    {isSelected ? "✓" : ""}
-                                </span>
-                                <span className="custom-select__option-text">{opt.label}</span>
-                            </li>
+                            <Fragment key={opt.value}>
+                                {showGroupHeader && (
+                                    <li
+                                        role="presentation"
+                                        className="custom-select__group-label"
+                                    >
+                                        {opt.group}
+                                    </li>
+                                )}
+                                <li
+                                    id={`${listboxId}-opt-${idx}`}
+                                    role="option"
+                                    aria-selected={isSelected}
+                                    className={`custom-select__option${isSelected ? " is-selected" : ""}${isActive ? " is-active" : ""}`}
+                                    onMouseEnter={() => setActiveIndex(idx)}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => selectOption(opt.value)}
+                                >
+                                    <span className="custom-select__check" aria-hidden="true">
+                                        {isSelected ? "✓" : ""}
+                                    </span>
+                                    <span className="custom-select__option-text">{opt.label}</span>
+                                </li>
+                            </Fragment>
                         );
                     })}
                 </ul>

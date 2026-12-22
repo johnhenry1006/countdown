@@ -47,8 +47,12 @@ function EventHarness({ onCelebration }: { onCelebration: (theme: string) => voi
             <span data-testid="setup-open">{String(events.setupOpen)}</span>
             <span data-testid="form-error">{events.formError}</span>
             <span data-testid="event-status">{events.eventStatus}</span>
+            <span data-testid="draft-name">{events.draft.name}</span>
+            <span data-testid="draft-date">{events.draft.date}</span>
             <span data-testid="celebration-theme">{celebrationRequest?.theme ?? ""}</span>
             <button onClick={() => events.setSetupOpen(true)}>open-setup</button>
+            <button onClick={() => events.setDraftField("type", "tet")}>draft-tet</button>
+            <button onClick={() => events.setDraftField("type", "birthday")}>draft-birthday</button>
             <button onClick={() => events.setDraftField("date", "2001-01-01T00:00")}>
                 set-past
             </button>
@@ -188,5 +192,19 @@ describe("TimerContext & EventCountdownContext", () => {
 
         expect(screen.getByTestId("event-status")).toHaveTextContent("Sự kiện đã đến!");
         expect(screen.getByTestId("celebration-theme")).toHaveTextContent("");
+    });
+
+    it("auto-fills upcoming holiday date for Vietnamese holidays and preserves date for personal occasions", () => {
+        // System time is 2026-06-15 -> next Tet is 2027-02-06T00:00
+        renderWithProviders(<EventHarness onCelebration={() => {}} />, "/event");
+
+        fireEvent.click(screen.getByText("draft-tet"));
+        expect(screen.getByTestId("draft-name")).toHaveTextContent("Tết Nguyên Đán");
+        expect(screen.getByTestId("draft-date")).toHaveTextContent("2027-02-06T00:00");
+
+        // Switching to birthday keeps the current date intact
+        fireEvent.click(screen.getByText("draft-birthday"));
+        expect(screen.getByTestId("draft-name")).toHaveTextContent("Sinh nhật");
+        expect(screen.getByTestId("draft-date")).toHaveTextContent("2027-02-06T00:00");
     });
 });

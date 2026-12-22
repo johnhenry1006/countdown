@@ -4,11 +4,8 @@ import { prefersReducedMotion, useReducedMotion } from "../hooks/useReducedMotio
 import type { AlarmEngine } from "../lib/alarm";
 import { createParticlesEngine, type ParticlesEngine } from "../lib/celebration/particles";
 import { createSoundtrackEngine, type SoundtrackEngine } from "../lib/celebration/soundtrack";
-import {
-    CELEBRATION_IMAGES,
-    CELEBRATION_THEMES,
-    type CelebrationThemeId,
-} from "../lib/celebration/themes";
+import { CELEBRATION_THEMES, type CelebrationThemeId } from "../lib/celebration/themes";
+import { CelebrationEmblem } from "./CelebrationEmblem";
 
 export interface CelebrationDialogProps {
     request: CelebrationRequest | null;
@@ -39,10 +36,7 @@ export function CelebrationDialog({
     const audioCtxRef = useRef<AudioContext | undefined>(undefined);
     const previousFocusRef = useRef<Element | null>(null);
     const sessionIdRef = useRef(0);
-    const soundWantedRef = useRef<Record<"newyear" | "birthday", boolean>>({
-        newyear: true,
-        birthday: true,
-    });
+    const soundWantedRef = useRef<Partial<Record<CelebrationThemeId, boolean>>>({});
     const fireworksWantedRef = useRef(true);
 
     const audioAllowedRef = useRef(audioAllowed);
@@ -88,14 +82,22 @@ export function CelebrationDialog({
         soundtrackRef.current?.stop();
     }, []);
 
-    const syncFireworks = useCallback(() => {
+    const syncParticles = useCallback((themeId: CelebrationThemeId) => {
         const particles = particlesRef.current;
-        const active =
-            fireworksWantedRef.current && !prefersReducedMotion() && !!particles?.available;
-        setFireworksActive(active);
+        const theme = CELEBRATION_THEMES[themeId];
+        const canAnimate = !prefersReducedMotion() && !!particles?.available;
+        const fireworksOn = theme.hasFireworks && fireworksWantedRef.current && canAnimate;
+
+        setFireworksActive(fireworksOn);
         particles?.stop();
-        if (active && CELEBRATION_THEMES.newyear.palettes) {
-            particles?.startFireworks(CELEBRATION_THEMES.newyear.palettes);
+
+        if (!canAnimate) return;
+
+        const activeLayers = theme.particles.filter(
+            (layer) => layer.mode !== "fireworks" || fireworksWantedRef.current,
+        );
+        if (activeLayers.length > 0) {
+            particles?.start(activeLayers);
         }
     }, []);
 
@@ -147,12 +149,13 @@ export function CelebrationDialog({
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog || !dialog.open) return;
-        if (dialog.dataset.theme === "newyear") {
-            syncFireworks();
+        const currentTheme = dialog.dataset.theme as CelebrationThemeId | undefined;
+        if (currentTheme && CELEBRATION_THEMES[currentTheme]) {
+            syncParticles(currentTheme);
         } else if (reducedMotion) {
             particlesRef.current?.stop();
         }
-    }, [reducedMotion, syncFireworks]);
+    }, [reducedMotion, syncParticles]);
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -185,56 +188,56 @@ export function CelebrationDialog({
             returnBtnRef.current?.focus();
         }
 
-        if (chosen === "newyear") {
-            syncFireworks();
-        } else if (!prefersReducedMotion() && particlesRef.current?.available && theme.colors) {
-            particlesRef.current.startHighlights(chosen, theme.colors);
-        }
+        syncParticles(chosen);
 
-        if (theme.hasSound && (chosen === "newyear" || chosen === "birthday")) {
+        if (theme.hasSound) {
+            const wanted = soundWantedRef.current[chosen] ?? true;
+            soundWantedRef.current[chosen] = wanted;
             setSoundPlaying(!!soundtrackRef.current?.playing);
             const token = ++sessionIdRef.current;
-            if (soundWantedRef.current[chosen] && audioAllowedRef.current()) {
+            if (wanted && audioAllowedRef.current()) {
                 void unlockSound().then((ready) => {
                     if (
                         ready &&
                         token === sessionIdRef.current &&
                         dialog.open &&
-                        soundWantedRef.current[chosen] &&
+                        (soundWantedRef.current[chosen] ?? true) &&
                         audioAllowedRef.current() &&
                         !soundtrackRef.current?.playing
                     ) {
-                        soundtrackRef.current?.play(chosen, chosen === "newyear");
+                        soundtrackRef.current?.play(chosen, !!theme.hasFireworksIntro);
                     }
                 });
             }
         }
-    }, [cancelEffects, request, syncFireworks, unlockSound]);
+    }, [cancelEffects, request, syncParticles, unlockSound]);
 
     const handleToggleFireworks = () => {
+        const themeId = request?.theme;
+        if (!themeId || !CELEBRATION_THEMES[themeId].hasFireworks) return;
         fireworksWantedRef.current = !fireworksWantedRef.current;
-        syncFireworks();
+        syncParticles(themeId);
     };
 
     const handleToggleSound = async () => {
-        const theme = request?.theme;
-        if (theme !== "newyear" && theme !== "birthday") return;
+        const themeId = request?.theme;
+        if (!themeId || !CELEBRATION_THEMES[themeId].hasSound) return;
         if (soundtrackRef.current?.playing) {
-            soundWantedRef.current[theme] = false;
+            soundWantedRef.current[themeId] = false;
             stopSound();
             return;
         }
-        soundWantedRef.current[theme] = true;
+        soundWantedRef.current[themeId] = true;
         const token = sessionIdRef.current;
         if (
             audioAllowedRef.current() &&
             (await unlockSound()) &&
             token === sessionIdRef.current &&
             dialogRef.current?.open &&
-            dialogRef.current.dataset.theme === theme &&
+            dialogRef.current.dataset.theme === themeId &&
             !soundtrackRef.current?.playing
         ) {
-            soundtrackRef.current?.play(theme);
+            soundtrackRef.current?.play(themeId);
         }
     };
 
@@ -244,7 +247,8 @@ export function CelebrationDialog({
     const greetingText =
         chosen === "anniversary" && request?.displayName ? request.displayName : theme.title;
     const soundDisabled = !audioAllowed();
-    const fireworksDisabled = reducedMotion || (particlesRef.current ? !particlesRef.current.available : false);
+    const fireworksDisabled =
+        reducedMotion || (particlesRef.current ? !particlesRef.current.available : false);
 
     return (
         <dialog ref={dialogRef} id="celebration" aria-labelledby="greeting">
@@ -255,27 +259,7 @@ export function CelebrationDialog({
                         {theme.label}
                     </div>
                     <div id="emblem" aria-hidden="true">
-                        {chosen === "newyear" && <div className="mark">{displayYear}</div>}
-                        {chosen === "birthday" && (
-                            <div className="birthday-cake">
-                                <img
-                                    src={CELEBRATION_IMAGES.birthdayCake}
-                                    width={596}
-                                    height={690}
-                                    alt=""
-                                />
-                                <span className="candle-flame" />
-                            </div>
-                        )}
-                        {chosen === "anniversary" && (
-                            <img
-                                className="anniversary-ribbons"
-                                src={CELEBRATION_IMAGES.anniversaryRibbons}
-                                width={800}
-                                height={279}
-                                alt=""
-                            />
-                        )}
+                        <CelebrationEmblem theme={chosen} year={displayYear} />
                     </div>
                     <h2 id="greeting">{greetingText}</h2>
                     <p id="wish" hidden={!theme.wish}>
@@ -300,7 +284,7 @@ export function CelebrationDialog({
                             className="action"
                             id="toggle-fireworks"
                             type="button"
-                            hidden={chosen !== "newyear"}
+                            hidden={!theme.hasFireworks}
                             disabled={fireworksDisabled}
                             aria-pressed={fireworksActive}
                             onClick={handleToggleFireworks}
