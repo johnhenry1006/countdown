@@ -1,9 +1,18 @@
 import { useRef, type FormEvent } from "react";
+import { CustomSelect, type SelectOption } from "../components/CustomSelect";
+import { DateTimePicker } from "../components/DateTimePicker";
 import { DigitDisplay } from "../components/DigitDisplay";
 import { FxPanel } from "../components/FxPanel";
 import { useEventCountdown } from "../contexts/EventCountdownContext";
 import type { EventOccasion } from "../lib/celebration/themes";
 import { splitSeconds } from "../lib/time";
+
+const EVENT_OCCASION_OPTIONS: readonly SelectOption<EventOccasion>[] = [
+    { value: "newyear", label: "Năm mới" },
+    { value: "birthday", label: "Sinh nhật" },
+    { value: "anniversary", label: "Ngày kỷ niệm" },
+    { value: "generic", label: "Sự kiện khác · Chỉ báo hết giờ" },
+];
 
 export function EventPage() {
     const {
@@ -61,31 +70,29 @@ export function EventPage() {
                             onChange={(e) => setDraftField("name", e.target.value)}
                         />
                     </label>
-                    <label>
-                        Ngày giờ (theo thiết bị)
-                        <input
-                            type="datetime-local"
+                    <div className="field">
+                        <span id="eventDateLabel" className="field-label">
+                            Ngày giờ (theo thiết bị)
+                        </span>
+                        <DateTimePicker
                             id="eventDate"
-                            required
+                            ariaLabelledBy="eventDateLabel"
                             value={draft.date}
-                            onChange={(e) => setDraftField("date", e.target.value)}
+                            onChange={(val) => setDraftField("date", val)}
                         />
-                    </label>
-                    <label>
-                        Dịp
-                        <select
+                    </div>
+                    <div className="field">
+                        <span id="eventTypeLabel" className="field-label">
+                            Dịp
+                        </span>
+                        <CustomSelect
                             id="eventType"
+                            ariaLabelledBy="eventTypeLabel"
                             value={draft.type}
-                            onChange={(e) =>
-                                setDraftField("type", e.target.value as EventOccasion)
-                            }
-                        >
-                            <option value="newyear">Năm mới</option>
-                            <option value="birthday">Sinh nhật</option>
-                            <option value="anniversary">Ngày kỷ niệm</option>
-                            <option value="generic">Sự kiện khác · Chỉ báo hết giờ</option>
-                        </select>
-                    </label>
+                            options={EVENT_OCCASION_OPTIONS}
+                            onChange={(val) => setDraftField("type", val)}
+                        />
+                    </div>
                     <label id="eventDisplayNameField" hidden={draft.type !== "anniversary"}>
                         Tên hiển thị (không bắt buộc)
                         <input

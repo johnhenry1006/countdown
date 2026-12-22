@@ -119,7 +119,7 @@
     font-size: 14px;
     font-weight: 650;
 }
-.clock-zone span {
+.clock-zone > span {
     color: #ffd5da;
     white-space: nowrap;
 }

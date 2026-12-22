@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import { CustomSelect, type SelectOption } from "../components/CustomSelect";
 import { useAudioCelebration } from "../contexts/AudioCelebrationContext";
 import { useSettings } from "../contexts/SettingsContext";
 import { useWallpaper } from "../contexts/WallpaperContext";
 import type { TimeZoneId } from "../lib/settings-storage";
+
+const TIME_ZONE_OPTIONS: readonly SelectOption<TimeZoneId>[] = [
+    { value: "Asia/Ho_Chi_Minh", label: "Việt Nam (GMT+7)" },
+    { value: "Asia/Tokyo", label: "Tokyo" },
+    { value: "Europe/London", label: "London" },
+    { value: "America/New_York", label: "New York" },
+    { value: "UTC", label: "UTC" },
+];
 
 export function SettingsPage() {
     const {
@@ -141,20 +150,16 @@ export function SettingsPage() {
                     <h2>◷ Múi giờ</h2>
                     <p>Áp dụng cho trang Xem giờ.</p>
                     <div className="clock-toolbar">
-                        <label className="clock-zone">
-                            <span>Múi giờ</span>
-                            <select
+                        <div className="clock-zone">
+                            <span id="zoneLabel">Múi giờ</span>
+                            <CustomSelect
                                 id="zone"
+                                ariaLabelledBy="zoneLabel"
                                 value={settings.zone}
-                                onChange={(e) => setZone(e.target.value as TimeZoneId)}
-                            >
-                                <option value="Asia/Ho_Chi_Minh">Việt Nam (GMT+7)</option>
-                                <option value="Asia/Tokyo">Tokyo</option>
-                                <option value="Europe/London">London</option>
-                                <option value="America/New_York">New York</option>
-                                <option value="UTC">UTC</option>
-                            </select>
-                        </label>
+                                options={TIME_ZONE_OPTIONS}
+                                onChange={(val) => setZone(val)}
+                            />
+                        </div>
                     </div>
                 </section>
                 <section className="setting-group">
